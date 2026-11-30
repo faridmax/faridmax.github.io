@@ -30,6 +30,7 @@ data class GameSettings(
     val speed: GameSpeed = GameSpeed.NORMAL,
     val rules: GameRules = GameRules(),
     val soundEnabled: Boolean = true,
+    val musicEnabled: Boolean = true,
     val hapticsEnabled: Boolean = true,
 ) {
     companion object {

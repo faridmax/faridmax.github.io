@@ -36,7 +36,12 @@ enum class Seat(val label: String) {
     fun isOpponentOf(other: Seat): Boolean = team != other.team
 }
 
-enum class PlayerType { HUMAN, BOT }
+/**
+ * - [HUMAN] : le joueur de cet appareil (ou, côté arbitre en ligne, tout humain) ;
+ * - [BOT] : piloté par l'IA ;
+ * - [REMOTE] : humain distant, vu depuis un client du mode en ligne (sa main est masquée).
+ */
+enum class PlayerType { HUMAN, BOT, REMOTE }
 
 /**
  * Un joueur et sa main. Immuable : toute modification renvoie une copie.

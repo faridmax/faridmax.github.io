@@ -4,6 +4,12 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+// Le plugin Google Services n'est appliqué que si le projet Firebase est configuré
+// (app/google-services.json, hors dépôt). Sans lui, l'appli tourne en solo uniquement.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 android {
     namespace = "com.coinche.app"
     compileSdk = 35
@@ -43,6 +49,8 @@ kotlin {
 dependencies {
     implementation(project(":domain"))
     implementation(project(":data"))
+    implementation(project(":protocol"))
+    implementation(project(":network"))
 
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)

@@ -1,0 +1,103 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "rooms": {
+      ".indexOn": ["meta/status"],
+      "$code": {
+        ".validate": "$code.matches(/^[A-Z0-9]{6}$/)",
+        ".read": "auth != null && data.child('members').child(auth.uid).exists()",
+
+        "meta": {
+          ".write": "auth != null && !data.exists() && newData.child('hostUid').val() === auth.uid",
+          ".validate": "newData.hasChildren(['code', 'hostUid', 'status', 'createdAt', 'rules']) && newData.child('code').val() === $code && newData.child('status').val() === 'LOBBY' && newData.child('createdAt').val() <= now",
+          "code": { ".validate": "newData.isString()" },
+          "hostUid": { ".validate": "newData.isString()" },
+          "status": { ".validate": "newData.isString()" },
+          "createdAt": { ".validate": "newData.isNumber()" },
+          "rules": { ".validate": "newData.hasChildren(['targetScore', 'scoringMode'])" },
+          "$other": { ".validate": false }
+        },
+
+        "members": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && root.child('rooms').child($code).child('meta').exists() && (data.exists() || root.child('rooms').child($code).child('meta/status').val() === 'LOBBY')",
+            ".validate": "newData.hasChildren(['name', 'joinedAt'])",
+            "name": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 20" },
+            "joinedAt": { ".validate": "newData.isNumber() && newData.val() <= now" },
+            "$other": { ".validate": false }
+          }
+        },
+
+        "seats": {
+          "$seat": {
+            ".validate": "$seat.matches(/^(SOUTH|WEST|NORTH|EAST)$/)",
+            ".write": "auth != null && root.child('rooms').child($code).child('meta/status').val() === 'LOBBY' && root.child('rooms').child($code).child('members').child(auth.uid).exists() && ((!data.exists() && newData.child('uid').val() === auth.uid) || (data.child('uid').val() === auth.uid && (!newData.exists() || newData.child('uid').val() === auth.uid)))",
+            "uid": { ".validate": "newData.isString() && newData.val() === auth.uid" },
+            "name": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 20" },
+            "botControlled": { ".validate": "newData.val() === false" },
+            "connected": { ".validate": "newData.isBoolean()" },
+            "claimedAt": { ".validate": "newData.isNumber() && newData.val() <= now" },
+            "$other": { ".validate": false }
+          }
+        },
+
+        "public": {
+          ".write": false
+        },
+
+        "actions": {
+          "$actionId": {
+            ".write": "auth != null && !data.exists() && newData.exists() && newData.child('uid').val() === auth.uid && ((newData.child('type').val() === 'START' && $actionId === 'start' && root.child('rooms').child($code).child('meta/status').val() === 'LOBBY' && root.child('rooms').child($code).child('meta/hostUid').val() === auth.uid) || (newData.child('type').val() !== 'START' && root.child('rooms').child($code).child('meta/status').val() === 'PLAYING' && root.child('rooms').child($code).child('seats').child(newData.child('seat').val()).child('uid').val() === auth.uid && newData.child('stateVersion').val() === root.child('rooms').child($code).child('public/stateVersion').val() && $actionId.beginsWith('v') && $actionId.endsWith('_' + newData.child('seat').val()) && (newData.child('type').val() === 'DECLARE' || root.child('rooms').child($code).child('public/currentSeat').val() === newData.child('seat').val())))",
+            ".validate": "newData.hasChildren(['uid', 'type', 'createdAt'])",
+            "uid": { ".validate": "newData.isString()" },
+            "type": { ".validate": "newData.isString() && newData.val().matches(/^(START|BID|PLAY|DECLARE)$/)" },
+            "seat": { ".validate": "newData.isString() && newData.val().matches(/^(SOUTH|WEST|NORTH|EAST)$/)" },
+            "stateVersion": { ".validate": "newData.isNumber()" },
+            "createdAt": { ".validate": "newData.isNumber() && newData.val() <= now" },
+            "fillWithBots": { ".validate": "newData.isBoolean()" },
+            "bidType": { ".validate": "newData.isString() && newData.val().matches(/^(PASS|TAKE|COINCHE|SURCOINCHE)$/)" },
+            "level": { ".validate": "newData.isString() && newData.val().matches(/^(L(80|90|100|110|120|130|140|150|160|170|180)|CAPOT|GENERALE)$/)" },
+            "mode": { ".validate": "newData.isString() && newData.val().matches(/^(H|D|S|C|SA|TA)$/)" },
+            "card": { ".validate": "newData.isString() && newData.val().matches(/^[789TJQKA][HDSC]$/)" },
+            "$other": { ".validate": false }
+          }
+        }
+      }
+    },
+
+    "hands": {
+      "$code": {
+        "$seat": {
+          ".read": "auth != null && root.child('rooms').child($code).child('seats').child($seat).child('uid').val() === auth.uid",
+          ".write": false
+        }
+      }
+    },
+
+    "presence": {
+      "$code": {
+        ".read": "auth != null && root.child('rooms').child($code).child('members').child(auth.uid).exists()",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid && root.child('rooms').child($code).child('members').child(auth.uid).exists()",
+          ".validate": "newData.hasChildren(['online', 'lastChanged'])",
+          "online": { ".validate": "newData.isBoolean()" },
+          "lastChanged": { ".validate": "newData.isNumber() && newData.val() <= now" },
+          "$other": { ".validate": false }
+        }
+      }
+    },
+
+    "userRooms": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "!newData.exists() || newData.hasChildren(['code', 'joinedAt'])",
+        "code": { ".validate": "newData.isString() && newData.val().matches(/^[A-Z0-9]{6}$/)" },
+        "joinedAt": { ".validate": "newData.isNumber() && newData.val() <= now" },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}

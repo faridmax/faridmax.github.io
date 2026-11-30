@@ -51,7 +51,7 @@ fun RulesScreen(onBack: () -> Unit) {
             Body("Belote-Rebelote (Roi + Dame d'atout) : 20 points imprenables, annoncée automatiquement quand on joue ces cartes.")
 
             Title("Marque")
-            Body("Le contrat est réussi si l'équipe preneuse fait au moins sa valeur (cartes + annonces + Belote). Sinon elle est « dedans » et la défense marque 160 + le contrat.")
+            Body("Le contrat est réussi si l'équipe preneuse fait au moins 82 points de plis (hors annonces, dix de der compris, sur 162) et au moins sa valeur (cartes + annonces + Belote). Sinon elle est « dedans » et la défense marque 160 + le contrat.")
         }
     }
 }

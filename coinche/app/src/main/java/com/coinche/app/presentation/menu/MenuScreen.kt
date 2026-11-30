@@ -44,6 +44,7 @@ fun MenuScreen(
     onSettings: () -> Unit,
     onStats: () -> Unit,
     onRules: () -> Unit,
+    onOnline: () -> Unit = {},
 ) {
     Row(
         Modifier.fillMaxSize().background(FeltBrush).safeDrawingPadding().padding(24.dp),
@@ -77,9 +78,9 @@ fun MenuScreen(
 
         Column(
             Modifier.width(300.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            val buttonModifier = Modifier.fillMaxWidth().height(46.dp)
+            val buttonModifier = Modifier.fillMaxWidth().height(42.dp)
             val primary = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Ink)
             if (canResume) {
                 Button(onClick = onResume, modifier = buttonModifier, colors = primary) { Text("Reprendre la partie", fontWeight = FontWeight.Bold) }
@@ -87,6 +88,11 @@ fun MenuScreen(
             } else {
                 Button(onClick = onNewGame, modifier = buttonModifier, colors = primary) { Text("Nouvelle partie", fontWeight = FontWeight.Bold) }
             }
+            OutlinedButton(
+                onClick = onOnline,
+                modifier = buttonModifier,
+                border = androidx.compose.foundation.BorderStroke(1.5.dp, Gold),
+            ) { Text("🌐  Jouer en ligne (4 joueurs)", color = Gold, fontWeight = FontWeight.Bold) }
             OutlinedButton(onClick = onSettings, modifier = buttonModifier) { Text("Réglages", color = Color.White) }
             OutlinedButton(onClick = onStats, modifier = buttonModifier) { Text("Statistiques", color = Color.White) }
             OutlinedButton(onClick = onRules, modifier = buttonModifier) { Text("Règles du jeu", color = Color.White) }

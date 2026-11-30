@@ -80,6 +80,7 @@ fun SettingsScreen(
             }
 
             Section("Confort")
+            Toggle("Musique", settings.musicEnabled) { v -> viewModel.update { it.copy(musicEnabled = v) } }
             Toggle("Sons", settings.soundEnabled) { v -> viewModel.update { it.copy(soundEnabled = v) } }
             Toggle("Vibrations", settings.hapticsEnabled) { v -> viewModel.update { it.copy(hapticsEnabled = v) } }
 

@@ -15,13 +15,17 @@ import com.coinche.domain.model.TeamScores
  * Réussite du contrat :
  * - Générale : le preneur remporte seul les 8 plis ;
  * - Capot    : l'équipe preneuse remporte les 8 plis ;
- * - sinon    : points de cartes + annonces retenues + Belote de l'équipe preneuse ≥ valeur du contrat.
+ * - sinon    : au moins 82 points de plis (hors annonces, dix de der compris, sur 162) ET
+ *              points de cartes + annonces retenues + Belote de l'équipe preneuse ≥ valeur du contrat.
  * Une équipe capot compte 250 points de cartes au lieu de 162.
  */
 object ScoreCalculator {
 
     const val CAPOT_CARD_POINTS = 250
     const val FULL_ROUND_POINTS = 160
+
+    /** Minimum de points de plis (hors annonces) que le preneur doit réaliser, quel que soit son contrat. */
+    const val MIN_CARD_POINTS = 82
 
     fun compute(
         contract: Contract,
@@ -58,7 +62,8 @@ object ScoreCalculator {
         val contractMade = when {
             contract.isGenerale -> tricks.all { it.winner == contract.taker }
             contract.isCapot -> capotTeam == taker
-            else -> cardPoints[taker] + announcementPoints[taker] + belotePoints[taker] >= contract.points
+            else -> cardPoints[taker] >= MIN_CARD_POINTS &&
+                cardPoints[taker] + announcementPoints[taker] + belotePoints[taker] >= contract.points
         }
 
         val value = contract.points * contract.multiplier

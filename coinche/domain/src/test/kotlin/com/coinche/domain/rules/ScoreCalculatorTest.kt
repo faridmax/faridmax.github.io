@@ -72,6 +72,31 @@ class ScoreCalculatorTest {
     }
 
     @Test
+    fun `le preneur doit faire au moins 82 points de plis, annonces non comprises`() {
+        val ns66 = tricks(
+            Seat.SOUTH to 30, Seat.NORTH to 20, Seat.SOUTH to 16,
+            Seat.EAST to 20, Seat.WEST to 20, Seat.EAST to 20, Seat.WEST to 20, Seat.EAST to 16,
+        ) // NS 66, EO 96
+        val belote = Announcement(Seat.SOUTH, AnnouncementType.BELOTE, cards("R♥", "D♥"))
+        // 66 + 20 de belote = 86 ≥ 80, mais moins de 82 points de plis → chute
+        val r = compute(Contract(Seat.SOUTH, ContractLevel.L80, hearts), ns66, listOf(belote))
+        assertFalse(r.contractMade)
+        assertEquals(160 + 80, r.awardedPoints[Team.EAST_WEST])
+
+        val ns81 = tricks(
+            Seat.SOUTH to 30, Seat.NORTH to 20, Seat.SOUTH to 20, Seat.NORTH to 11,
+            Seat.EAST to 20, Seat.WEST to 20, Seat.EAST to 20, Seat.WEST to 21,
+        )
+        assertFalse(compute(Contract(Seat.SOUTH, ContractLevel.L80, hearts), ns81).contractMade)
+
+        val ns82 = tricks(
+            Seat.SOUTH to 30, Seat.NORTH to 20, Seat.SOUTH to 20, Seat.NORTH to 12,
+            Seat.EAST to 20, Seat.WEST to 20, Seat.EAST to 20, Seat.WEST to 20,
+        )
+        assertTrue(compute(Contract(Seat.SOUTH, ContractLevel.L80, hearts), ns82).contractMade)
+    }
+
+    @Test
     fun `mode annonce seule`() {
         val rules = GameRules(scoringMode = ScoringMode.ANNOUNCED_ONLY)
         val r = compute(Contract(Seat.SOUTH, ContractLevel.L100, hearts, CoincheLevel.COINCHED), ns110, rules = rules)

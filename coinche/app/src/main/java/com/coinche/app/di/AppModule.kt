@@ -3,7 +3,10 @@ package com.coinche.app.di
 import com.coinche.app.feedback.AndroidSoundPlayer
 import com.coinche.app.feedback.SoundPlayer
 import com.coinche.app.presentation.game.GameViewModel
+import com.coinche.app.presentation.online.OnlineViewModel
 import com.coinche.app.presentation.settings.SettingsViewModel
+import com.coinche.domain.multiplayer.MultiplayerRepository
+import com.coinche.network.FirebaseMultiplayerRepository
 import com.coinche.app.presentation.stats.StatsViewModel
 import com.coinche.data.DataStoreSettingsRepository
 import com.coinche.data.DataStoreStatsRepository
@@ -38,4 +41,11 @@ val appModule = module {
     viewModel { GameViewModel(get(), get(), get(), get(), get()) }
     viewModel { SettingsViewModel(get()) }
     viewModel { StatsViewModel(get()) }
+}
+
+val onlineModule = module {
+    // Firebase est initialisé paresseusement : sans google-services.json, l'appli démarre quand même
+    // et le mode en ligne affiche simplement « indisponible ».
+    single<MultiplayerRepository> { FirebaseMultiplayerRepository() }
+    viewModel { OnlineViewModel(get(), get(), get()) }
 }

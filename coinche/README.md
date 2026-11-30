@@ -6,7 +6,7 @@ Jeu de **Belote coinchée** (coinche) complet pour Android : vous jouez avec vot
 
 **➡️ [Télécharger l'APK (Coinche.apk)](https://faridmax.github.io/coinche/Coinche.apk)** — page de présentation : <https://faridmax.github.io/coinche/>
 
-- Android 8.0 (API 26) ou plus récent, ~4,5 Mo.
+- Android 8.0 (API 26) ou plus récent, ~9,5 Mo.
 - Installation : ouvrez le fichier téléchargé, puis autorisez « Installer des applications inconnues » pour votre navigateur ou gestionnaire de fichiers quand Android le demande.
 - L'application est signée avec une clé de développement : Play Protect peut afficher un avertissement, choisissez « Installer quand même ».
 
@@ -25,10 +25,11 @@ Jeu de **Belote coinchée** (coinche) complet pour Android : vous jouez avec vot
 - **Enchères** : paliers 80 → 180, Capot (250), Générale (500) ; ♥ ♦ ♠ ♣, Sans Atout, Tout Atout ; Passer, Coincher (×2), Surcoincher (×4).
 - **Annonces au premier pli** avec bouton « Annoncer » : Tierce 20, Cinquante 50, Cent 100, Carrés (Valets 200, 9 : 150, As/Rois/Dames/10 : 100) ; comparaison automatique, seule la meilleure équipe marque. Belote-Rebelote 20 points imprenables.
 - **IA** à 3 niveaux (Débutant, Confirmé, Expert) : évaluation des mains, soutien du partenaire, coinche, mémoire des cartes jouées et des coupes, défausses et prises économiques.
+- **Jeu en ligne à 4** : salon avec un code à 6 caractères à partager, choix des places, bots sur les places libres ; un arbitre côté serveur (Firebase + Cloud Functions) distribue, valide chaque coup et remplace par un bot un joueur déconnecté. Voir [`docs/multijoueur`](docs/multijoueur).
 - **Sauvegarde automatique** de la partie en cours, reprise au lancement.
-- **Réglages** : nom, niveau, vitesse, partie en 1000 / 1500 / 2000 / 3000, mode de comptage, variantes de règles, sons et vibrations.
+- **Réglages** : nom, niveau, vitesse, partie en 1000 / 1500 / 2000 / 3000, mode de comptage, variantes de règles, musique, sons et vibrations.
 - **Statistiques** : parties, contrats réussis, coinches, capots, meilleure donne.
-- Sons synthétisés (aucun fichier audio), retours haptiques.
+- Musique d'ambiance en boucle (désactivable), effets sonores doux synthétisés, retours haptiques.
 
 ## 📏 Règles implémentées
 
@@ -47,7 +48,7 @@ Jeu de **Belote coinchée** (coinche) complet pour Android : vous jouez avec vot
 - **Sens du jeu** : Sud → Ouest → Nord → Est (distribution, enchères et cartes).
 - **Pose** : fournir la couleur demandée ; sinon couper (sauf si le partenaire est maître, réglable) en surcoupant si possible, sinon sous-couper ; à l'atout, toujours monter si possible ; en Tout Atout, monter dans la couleur demandée.
 - **Enchères** : trois « Passe » après une prise terminent les enchères ; quatre « Passe » d'emblée → redistribution ; la surcoinche clôt les enchères.
-- **Marque** (« points faits + contrat », par défaut) : contrat réussi si cartes + annonces + Belote ≥ contrat. Réussi non coinché : chaque équipe marque ses points, le preneur ajoute le contrat. Coinché réussi ou chuté : l'équipe gagnante marque 160 + contrat × multiplicateur + annonces. Capot : 250 points de cartes. Variante « contrat seul » disponible.
+- **Marque** (« points faits + contrat », par défaut) : contrat réussi si l'équipe preneuse fait au moins 82 points de plis (hors annonces, dix de der compris) et cartes + annonces + Belote ≥ contrat. Réussi non coinché : chaque équipe marque ses points, le preneur ajoute le contrat. Coinché réussi ou chuté : l'équipe gagnante marque 160 + contrat × multiplicateur + annonces. Capot : 250 points de cartes. Variante « contrat seul » disponible.
 
 ## 🏗️ Architecture
 
@@ -91,7 +92,7 @@ Sous Windows, `installer-sur-telephone.ps1` compile et installe l'application su
 
 ## 🧪 Tests
 
-68 tests JVM (`domain/src/test`) : barème des cartes (162 points dans chaque mode), cartes jouables (fournir, couper, surcouper, sous-couper, partenaire maître, Tout Atout), enchères et coinche, détection et comparaison des annonces, calcul des scores, machine à états, sauvegarde JSON, IA (enchères, jeu, mémoire) et tournois de 300 donnes (l'IA bat nettement le hasard, aucun coup illégal).
+69 tests JVM dans `domain/src/test` (plus 16 dans `protocol` et 7 dans `referee`) : barème des cartes (162 points dans chaque mode), cartes jouables (fournir, couper, surcouper, sous-couper, partenaire maître, Tout Atout), enchères et coinche, détection et comparaison des annonces, calcul des scores, machine à états, sauvegarde JSON, IA (enchères, jeu, mémoire) et tournois de 300 donnes (l'IA bat nettement le hasard, aucun coup illégal).
 
 ## 🎴 Crédits
 

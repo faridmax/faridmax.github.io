@@ -39,6 +39,7 @@ class DataStoreSettingsRepository(
         val OVERBID_AFTER_COINCHE = booleanPreferencesKey("overbid_after_coinche")
         val PARTNER_MASTER_FREE = booleanPreferencesKey("partner_master_frees")
         val SOUND = booleanPreferencesKey("sound_enabled")
+        val MUSIC = booleanPreferencesKey("music_enabled")
         val HAPTICS = booleanPreferencesKey("haptics_enabled")
     }
 
@@ -59,6 +60,7 @@ class DataStoreSettingsRepository(
                 partnerMasterFreesPlayer = this[Keys.PARTNER_MASTER_FREE] ?: rules.partnerMasterFreesPlayer,
             ),
             soundEnabled = this[Keys.SOUND] ?: defaults.soundEnabled,
+            musicEnabled = this[Keys.MUSIC] ?: defaults.musicEnabled,
             hapticsEnabled = this[Keys.HAPTICS] ?: defaults.hapticsEnabled,
         )
     }
@@ -75,6 +77,7 @@ class DataStoreSettingsRepository(
         this[Keys.OVERBID_AFTER_COINCHE] = s.rules.allowOverbidAfterCoinche
         this[Keys.PARTNER_MASTER_FREE] = s.rules.partnerMasterFreesPlayer
         this[Keys.SOUND] = s.soundEnabled
+        this[Keys.MUSIC] = s.musicEnabled
         this[Keys.HAPTICS] = s.hapticsEnabled
     }
 
