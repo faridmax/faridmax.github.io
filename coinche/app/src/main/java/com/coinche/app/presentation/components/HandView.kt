@@ -38,11 +38,11 @@ fun HandView(
     onCardClick: (Card) -> Unit,
     modifier: Modifier = Modifier,
     visibleCount: Int = cards.size,
-    maxWidth: Dp = 470.dp,
+    maxWidth: Dp = 620.dp,
 ) {
     val cardWidth = CardSize.Hand
     val shown = cards.take(visibleCount)
-    BoxWithConstraints(modifier.width(maxWidth).height(96.dp)) {
+    BoxWithConstraints(modifier.width(maxWidth).height(126.dp)) {
         val count = shown.size
         val step = if (count <= 1) 0.dp else ((this.maxWidth - cardWidth) / (count - 1)).coerceAtMost(cardWidth * 0.62f)
         val totalWidth = cardWidth + step * (count - 1).coerceAtLeast(0)

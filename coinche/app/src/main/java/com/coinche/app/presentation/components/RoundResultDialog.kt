@@ -12,6 +12,11 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -20,8 +25,12 @@ import com.coinche.app.presentation.shortLabel
 import com.coinche.domain.model.RoundResult
 import com.coinche.domain.model.Team
 import com.coinche.domain.model.TeamScores
+import kotlinx.coroutines.delay
 
-/** Bilan d'une donne ; en fin de partie, annonce le vainqueur et propose une nouvelle partie. */
+/**
+ * Bilan d'une donne. La donne suivante démarre toute seule après [AUTO_NEXT_SECONDS] secondes
+ * (compte à rebours affiché) ; en fin de partie, annonce le vainqueur et propose une nouvelle partie.
+ */
 @Composable
 fun RoundResultDialog(
     result: RoundResult,
@@ -35,6 +44,16 @@ fun RoundResultDialog(
         gameWinner == Team.EAST_WEST -> "Défaite…"
         result.contractMade -> "Contrat réussi"
         else -> "Dedans !"
+    }
+    var remaining by remember(result) { mutableIntStateOf(AUTO_NEXT_SECONDS) }
+    if (gameWinner == null) {
+        LaunchedEffect(result) {
+            while (remaining > 0) {
+                delay(1_000)
+                remaining--
+            }
+            onNextRound()
+        }
     }
     AlertDialog(
         onDismissRequest = {},
@@ -65,11 +84,17 @@ fun RoundResultDialog(
             if (gameWinner != null) {
                 Button(onClick = onNewGame) { Text("Nouvelle partie") }
             } else {
-                Button(onClick = onNextRound) { Text("Donne suivante") }
+                Text(
+                    "Donne suivante dans $remaining s…",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         },
     )
 }
+
+private const val AUTO_NEXT_SECONDS = 5
 
 @Composable
 private fun ResultRow(label: String, values: TeamScores, bold: Boolean = false) =

@@ -108,7 +108,7 @@ fun OnlineRoute(viewModel: OnlineViewModel, onExit: () -> Unit) {
                     dealAnimationMs = ONLINE_DEAL_ANIMATION_MS,
                     onCardClick = viewModel::onCardClick,
                     onBid = viewModel::onBid,
-                    // En ligne, la donne suivante démarre seule (arbitre) : le bouton ferme simplement le bilan.
+                    // En ligne, c'est l'arbitre qui lance la donne suivante.
                     onNextRound = {},
                     onNewGame = viewModel::leave,
                     onMenu = { confirmLeave = true },

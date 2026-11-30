@@ -95,7 +95,7 @@ fun GameRoute(viewModel: GameViewModel, onMenu: () -> Unit) {
         onCardClick = viewModel::onCardClick,
         onBid = viewModel::onBid,
         onNextRound = viewModel::onNextRound,
-        onNewGame = viewModel::startNewGame,
+        onNewGame = { viewModel.startNewGame() },
         onMenu = onMenu,
     )
 }
@@ -262,7 +262,7 @@ fun GameScreen(
             visible = state.declarable.isNotEmpty(),
             enter = scaleIn(initialScale = 0.8f) + fadeIn(),
             exit = scaleOut(targetScale = 0.8f) + fadeOut(),
-            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 104.dp),
+            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 134.dp),
         ) {
             AnnouncementOffer(lastOffer.value, onDeclare)
         }

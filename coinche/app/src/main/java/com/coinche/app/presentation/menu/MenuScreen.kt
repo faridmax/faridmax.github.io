@@ -20,6 +20,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -28,6 +32,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.coinche.app.presentation.components.PlayingCard
+import com.coinche.app.presentation.components.TargetScoreDialog
 import com.coinche.app.ui.theme.FeltBrush
 import com.coinche.app.ui.theme.Gold
 import com.coinche.app.ui.theme.Ink
@@ -40,12 +45,19 @@ import com.coinche.domain.model.Suit
 fun MenuScreen(
     canResume: Boolean,
     onResume: () -> Unit,
-    onNewGame: () -> Unit,
+    onNewGame: (targetScore: Int) -> Unit,
     onSettings: () -> Unit,
     onStats: () -> Unit,
     onRules: () -> Unit,
     onOnline: () -> Unit = {},
 ) {
+    var choosingTarget by remember { mutableStateOf(false) }
+    if (choosingTarget) {
+        TargetScoreDialog(
+            onChoose = { choosingTarget = false; onNewGame(it) },
+            onDismiss = { choosingTarget = false },
+        )
+    }
     Row(
         Modifier.fillMaxSize().background(FeltBrush).safeDrawingPadding().padding(24.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -84,9 +96,9 @@ fun MenuScreen(
             val primary = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Ink)
             if (canResume) {
                 Button(onClick = onResume, modifier = buttonModifier, colors = primary) { Text("Reprendre la partie", fontWeight = FontWeight.Bold) }
-                OutlinedButton(onClick = onNewGame, modifier = buttonModifier) { Text("Nouvelle partie", color = Color.White) }
+                OutlinedButton(onClick = { choosingTarget = true }, modifier = buttonModifier) { Text("Nouvelle partie", color = Color.White) }
             } else {
-                Button(onClick = onNewGame, modifier = buttonModifier, colors = primary) { Text("Nouvelle partie", fontWeight = FontWeight.Bold) }
+                Button(onClick = { choosingTarget = true }, modifier = buttonModifier, colors = primary) { Text("Nouvelle partie", fontWeight = FontWeight.Bold) }
             }
             OutlinedButton(
                 onClick = onOnline,

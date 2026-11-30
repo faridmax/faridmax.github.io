@@ -110,8 +110,10 @@ class OnlineViewModel(
 
     // ==================================================================================== Salon
 
-    fun createRoom() = homeAction { name ->
-        repository.createRoom(name, settings.value.rules).map { it }
+    /** Crée un salon ; [targetScore] est choisi juste avant (et mémorisé dans les réglages). */
+    fun createRoom(targetScore: Int) = homeAction { name ->
+        settingsRepository.update { it.copy(rules = it.rules.copy(targetScore = targetScore)) }
+        repository.createRoom(name, settings.value.rules.copy(targetScore = targetScore)).map { it }
     }
 
     fun joinRoom(input: String) {

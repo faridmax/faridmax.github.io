@@ -46,8 +46,8 @@ fun CoincheNavHost() {
             Screen.MENU -> MenuScreen(
                 canResume = canResume,
                 onResume = { screen = Screen.GAME },
-                onNewGame = {
-                    gameViewModel.startNewGame()
+                onNewGame = { target ->
+                    gameViewModel.startNewGame(target)
                     screen = Screen.GAME
                 },
                 onSettings = { screen = Screen.SETTINGS },

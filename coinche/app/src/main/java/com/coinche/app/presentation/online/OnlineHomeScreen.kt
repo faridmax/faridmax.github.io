@@ -30,6 +30,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import com.coinche.app.presentation.components.TargetScoreDialog
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -51,11 +52,18 @@ import com.coinche.app.ui.theme.PanelBorder
 @Composable
 fun OnlineHomeScreen(
     state: OnlineScreenState.Home,
-    onCreate: () -> Unit,
+    onCreate: (targetScore: Int) -> Unit,
     onJoin: (String) -> Unit,
     onResume: () -> Unit,
     onBack: () -> Unit,
 ) {
+    var choosingTarget by rememberSaveable { mutableStateOf(false) }
+    if (choosingTarget) {
+        TargetScoreDialog(
+            onChoose = { choosingTarget = false; onCreate(it) },
+            onDismiss = { choosingTarget = false },
+        )
+    }
     var codeInput by rememberSaveable { mutableStateOf("") }
     Column(
         Modifier.fillMaxSize().background(FeltBrush).safeDrawingPadding().padding(horizontal = 24.dp, vertical = 12.dp),
@@ -80,7 +88,7 @@ fun OnlineHomeScreen(
         ) {
             HomeCard("Créer une partie", "Vous obtenez un code à 6 caractères à partager avec vos amis.") {
                 Button(
-                    onClick = onCreate, enabled = !state.busy,
+                    onClick = { choosingTarget = true }, enabled = !state.busy,
                     colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Ink),
                     modifier = Modifier.fillMaxWidth().height(46.dp),
                 ) { Text("Créer un salon", fontWeight = FontWeight.Bold) }

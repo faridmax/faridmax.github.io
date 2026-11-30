@@ -27,7 +27,8 @@ Jeu de **Belote coinchée** (coinche) complet pour Android : vous jouez avec vot
 - **IA** à 3 niveaux (Débutant, Confirmé, Expert) : évaluation des mains, soutien du partenaire, coinche, mémoire des cartes jouées et des coupes, défausses et prises économiques.
 - **Jeu en ligne à 4** : salon avec un code à 6 caractères à partager, choix des places, bots sur les places libres ; un arbitre côté serveur (Firebase + Cloud Functions) distribue, valide chaque coup et remplace par un bot un joueur déconnecté. Messages vocaux de 3 secondes (bouton micro maintenu). Voir [`docs/multijoueur`](docs/multijoueur).
 - **Sauvegarde automatique** de la partie en cours, reprise au lancement.
-- **Réglages** : nom, niveau, vitesse, partie en 1000 / 1500 / 2000 / 3000, mode de comptage, variantes de règles, musique, sons et vibrations.
+- **Nouvelle partie** : choix du score à atteindre (1000, 2000 ou 3000) ; les donnes s'enchaînent automatiquement.
+- **Réglages** : nom, niveau, vitesse, score par défaut, mode de comptage, variantes de règles, musique, sons et vibrations.
 - **Statistiques** : parties, contrats réussis, coinches, capots, meilleure donne.
 - Musique d'ambiance en boucle (désactivable), effets sonores doux synthétisés, retours haptiques.
 

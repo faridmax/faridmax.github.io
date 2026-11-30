@@ -36,6 +36,6 @@ data class GameSettings(
     companion object {
         const val DEFAULT_NAME = "Vous"
         const val MAX_NAME_LENGTH = 12
-        val TARGET_SCORES = listOf(1000, 1500, 2000, 3000)
+        val TARGET_SCORES = listOf(1000, 2000, 3000)
     }
 }

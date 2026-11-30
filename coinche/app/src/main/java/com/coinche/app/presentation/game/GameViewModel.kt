@@ -104,9 +104,15 @@ class GameViewModel(
         }
     }
 
-    /** Démarre une partie avec les réglages actuels (nom, règles, niveau des bots, vitesse). */
-    fun startNewGame() {
+    /**
+     * Démarre une partie avec les réglages actuels (nom, règles, niveau des bots, vitesse).
+     * [targetScore] : score à atteindre choisi avant la partie (mémorisé dans les réglages) ;
+     * null = même score que la partie précédente (bouton « Nouvelle partie » en fin de partie).
+     */
+    fun startNewGame(targetScore: Int? = null) {
         viewModelScope.launch {
+            val target = targetScore ?: engine.state.value.rules.targetScore
+            settingsRepository.update { it.copy(rules = it.rules.copy(targetScore = target)) }
             val s = settingsRepository.settings.first()
             _timing.value = s.speed.timing
             _bubbles.value = emptyMap()
@@ -135,7 +141,9 @@ class GameViewModel(
 
     fun onBid(action: BidAction) = report(engine.placeBid(action))
 
-    fun onNextRound() = report(engine.nextRound())
+    fun onNextRound() {
+        if (engine.state.value.phase is GamePhase.RoundOver) report(engine.nextRound())
+    }
 
     override fun onCleared() {
         engine.stop()

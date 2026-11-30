@@ -49,7 +49,7 @@ import com.coinche.domain.model.Rank
 import com.coinche.domain.model.Suit
 
 object CardSize {
-    val Hand = 84.dp
+    val Hand = 110.dp
     val Trick = 80.dp
     val Mini = 30.dp
     val Back = 40.dp
