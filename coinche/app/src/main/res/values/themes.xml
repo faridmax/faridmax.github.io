@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Thème de la fenêtre : la mise en forme vient de Compose (CoincheTheme). -->
+    <style name="Theme.Coinche" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#FF07432A</item>
+    </style>
+</resources>

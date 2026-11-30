@@ -1,0 +1,41 @@
+package com.coinche.app.di
+
+import com.coinche.app.feedback.AndroidSoundPlayer
+import com.coinche.app.feedback.SoundPlayer
+import com.coinche.app.presentation.game.GameViewModel
+import com.coinche.app.presentation.settings.SettingsViewModel
+import com.coinche.app.presentation.stats.StatsViewModel
+import com.coinche.data.DataStoreSettingsRepository
+import com.coinche.data.DataStoreStatsRepository
+import com.coinche.data.FileGameSaveRepository
+import com.coinche.domain.ai.CoincheBot
+import com.coinche.domain.engine.Dealer
+import com.coinche.domain.engine.GameEngine
+import com.coinche.domain.repository.GameSaveRepository
+import com.coinche.domain.repository.SettingsRepository
+import com.coinche.domain.repository.StatsRepository
+import kotlinx.coroutines.CoroutineScope
+import org.koin.android.ext.koin.androidContext
+import org.koin.core.module.dsl.viewModel
+import org.koin.dsl.module
+
+/** Le moteur vit dans le scope du ViewModel : on injecte une fabrique plutôt qu'une instance. */
+fun interface GameEngineFactory {
+    fun create(scope: CoroutineScope): GameEngine
+}
+
+val dataModule = module {
+    // Un seul DataStore / fichier par processus → singletons.
+    single<SettingsRepository> { DataStoreSettingsRepository.create(androidContext()) }
+    single<StatsRepository> { DataStoreStatsRepository.create(androidContext()) }
+    single<GameSaveRepository> { FileGameSaveRepository.create(androidContext()) }
+}
+
+val appModule = module {
+    single<SoundPlayer> { AndroidSoundPlayer() }
+    // Bots et vitesse réels sont fournis à chaque nouvelle partie, d'après les réglages.
+    single<GameEngineFactory> { GameEngineFactory { scope -> GameEngine(scope, CoincheBot.table(), Dealer()) } }
+    viewModel { GameViewModel(get(), get(), get(), get(), get()) }
+    viewModel { SettingsViewModel(get()) }
+    viewModel { StatsViewModel(get()) }
+}

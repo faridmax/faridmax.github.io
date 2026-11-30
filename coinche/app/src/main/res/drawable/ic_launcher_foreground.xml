@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Premier plan de l'icône : un pique doré, centré dans la zone de sécurité (66 dp). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFF2C14E"
+        android:pathData="M54,30 C54,30 34,47 34,59 C34,67 40,72 46.5,72 C49.5,72 51.5,70.5 52.5,68.5 L50,80 L58,80 L55.5,68.5 C56.5,70.5 58.5,72 61.5,72 C68,72 74,67 74,59 C74,47 54,30 54,30 Z" />
+</vector>
