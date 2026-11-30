@@ -22,7 +22,7 @@ import org.koin.android.ext.android.inject
 class MainActivity : ComponentActivity() {
 
     private val settingsRepository: SettingsRepository by inject()
-    private val music by lazy { MusicPlayer(this) }
+    private val music: MusicPlayer by inject()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -37,10 +37,10 @@ class MainActivity : ComponentActivity() {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 try {
                     settingsRepository.settings.map { it.musicEnabled }.distinctUntilChanged().collect { enabled ->
-                        if (enabled) music.play() else music.pause()
+                        music.setWanted(enabled)
                     }
                 } finally {
-                    music.pause()
+                    music.setWanted(false)
                 }
             }
         }
@@ -52,7 +52,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
-        music.release()
+        if (isFinishing) music.release()
         super.onDestroy()
     }
 }

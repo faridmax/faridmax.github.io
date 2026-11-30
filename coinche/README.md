@@ -25,7 +25,7 @@ Jeu de **Belote coinchée** (coinche) complet pour Android : vous jouez avec vot
 - **Enchères** : paliers 80 → 180, Capot (250), Générale (500) ; ♥ ♦ ♠ ♣, Sans Atout, Tout Atout ; Passer, Coincher (×2), Surcoincher (×4).
 - **Annonces au premier pli** avec bouton « Annoncer » : Tierce 20, Cinquante 50, Cent 100, Carrés (Valets 200, 9 : 150, As/Rois/Dames/10 : 100) ; comparaison automatique, seule la meilleure équipe marque. Belote-Rebelote 20 points imprenables.
 - **IA** à 3 niveaux (Débutant, Confirmé, Expert) : évaluation des mains, soutien du partenaire, coinche, mémoire des cartes jouées et des coupes, défausses et prises économiques.
-- **Jeu en ligne à 4** : salon avec un code à 6 caractères à partager, choix des places, bots sur les places libres ; un arbitre côté serveur (Firebase + Cloud Functions) distribue, valide chaque coup et remplace par un bot un joueur déconnecté. Voir [`docs/multijoueur`](docs/multijoueur).
+- **Jeu en ligne à 4** : salon avec un code à 6 caractères à partager, choix des places, bots sur les places libres ; un arbitre côté serveur (Firebase + Cloud Functions) distribue, valide chaque coup et remplace par un bot un joueur déconnecté. Messages vocaux de 3 secondes (bouton micro maintenu). Voir [`docs/multijoueur`](docs/multijoueur).
 - **Sauvegarde automatique** de la partie en cours, reprise au lancement.
 - **Réglages** : nom, niveau, vitesse, partie en 1000 / 1500 / 2000 / 3000, mode de comptage, variantes de règles, musique, sons et vibrations.
 - **Statistiques** : parties, contrats réussis, coinches, capots, meilleure donne.

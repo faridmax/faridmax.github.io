@@ -173,6 +173,14 @@ Ce `GameState` alimente l'interface existante (`toUiState`, `viewFor(monSiège)`
 
 ---
 
+## 6 bis. Messages vocaux
+
+Bouton micro « appuyer pour parler » en partie : 3 secondes maximum, AAC mono 16 kHz à 24 kbit/s (≈ 9 Ko).
+Le fichier est stocké en Base64 dans `voice/{code}/{uid}` : **un seul emplacement par joueur**, écrasé à chaque
+envoi, donc rien ne s'accumule et Firebase Storage n'est pas nécessaire. Les règles imposent : membre du salon,
+écriture sur son propre `uid`, `sentAt === now`, audio ≤ 22 000 caractères et au moins 2,5 s entre deux messages.
+Chaque client écoute `voice/{code}` et ne joue que les messages des autres, envoyés après son arrivée.
+
 ## 7. Découpage en modules
 
 ```

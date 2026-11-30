@@ -67,4 +67,12 @@ interface MultiplayerRepository {
      * fin de partie ou fermeture. Le flux gère la présence (en ligne / hors ligne) tant qu'il est collecté.
      */
     fun observeRoomState(code: RoomCode): Flow<RoomState>
+
+    // ---------------------------------------------------------------- Messages vocaux
+
+    /** Envoie un message vocal (≤ 3 s) à la table ; refusé si le précédent date de moins de 3 s. */
+    suspend fun sendVoice(code: RoomCode, audio: ByteArray): Result<Unit>
+
+    /** Messages vocaux des AUTRES membres du salon, au fil de l'eau (les anciens ne sont pas rejoués). */
+    fun observeVoice(code: RoomCode): Flow<VoiceMessage>
 }

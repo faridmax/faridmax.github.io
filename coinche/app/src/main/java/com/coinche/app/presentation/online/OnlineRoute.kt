@@ -1,6 +1,21 @@
 package com.coinche.app.presentation.online
 
+import android.Manifest
+import android.content.pm.PackageManager
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.CircularProgressIndicator as Progress
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -43,6 +58,7 @@ fun OnlineRoute(viewModel: OnlineViewModel, onExit: () -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val bubbles by viewModel.bubbles.collectAsStateWithLifecycle()
     val shownCards by viewModel.shownCards.collectAsStateWithLifecycle()
+    val recording by viewModel.recording.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     var confirmLeave by remember { mutableStateOf(false) }
 
@@ -97,6 +113,12 @@ fun OnlineRoute(viewModel: OnlineViewModel, onExit: () -> Unit) {
                     onNewGame = viewModel::leave,
                     onMenu = { confirmLeave = true },
                 )
+                VoiceButton(
+                    recording = recording,
+                    onStart = viewModel::startVoice,
+                    onStop = viewModel::stopVoice,
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(end = 14.dp, bottom = 44.dp),
+                )
                 Surface(
                     modifier = Modifier.align(Alignment.BottomEnd).padding(10.dp),
                     shape = RoundedCornerShape(50),
@@ -129,5 +151,45 @@ fun OnlineRoute(viewModel: OnlineViewModel, onExit: () -> Unit) {
             },
             dismissButton = { TextButton(onClick = { confirmLeave = false }) { Text("Rester") } },
         )
+    }
+}
+
+/**
+ * Micro « appuyer pour parler » : maintenir pour enregistrer (3 s maximum, l'anneau se remplit),
+ * relâcher pour envoyer. La permission micro est demandée au premier appui.
+ */
+@Composable
+private fun VoiceButton(recording: Boolean, onStart: () -> Unit, onStop: () -> Unit, modifier: Modifier) {
+    val context = LocalContext.current
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    val progress by animateFloatAsState(
+        targetValue = if (recording) 1f else 0f,
+        animationSpec = if (recording) tween(3_000, easing = LinearEasing) else tween(0),
+        label = "voice",
+    )
+    Box(modifier.size(58.dp), contentAlignment = Alignment.Center) {
+        if (recording) Progress(progress = { progress }, color = Color(0xFFE53935), strokeWidth = 4.dp, modifier = Modifier.size(58.dp))
+        Surface(
+            shape = CircleShape,
+            color = if (recording) Color(0xFFE53935) else PanelBg,
+            border = BorderStroke(1.5.dp, if (recording) Color.White else Gold),
+            modifier = Modifier
+                .size(48.dp)
+                .pointerInput(Unit) {
+                    detectTapGestures(onPress = {
+                        val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
+                            PackageManager.PERMISSION_GRANTED
+                        if (!granted) {
+                            permission.launch(Manifest.permission.RECORD_AUDIO)
+                        } else {
+                            onStart()
+                            tryAwaitRelease()
+                            onStop()
+                        }
+                    })
+                },
+        ) {
+            Box(contentAlignment = Alignment.Center) { Text("🎤", fontSize = 22.sp) }
+        }
     }
 }

@@ -8,14 +8,47 @@ import com.coinche.app.R
 
 /**
  * Musique d'ambiance jouée en boucle (res/raw/musique_attente.ogg), à volume modéré pour laisser
- * entendre les effets sonores. Le lecteur est créé à la première lecture et libéré par [release].
+ * entendre les effets sonores. Singleton d'application :
+ * - [setWanted] : appli visible ET réglage « Musique » activé (piloté par MainActivity) ;
+ * - [hold] / [unhold] : coupure temporaire, par exemple pendant qu'on enregistre ou écoute un message vocal.
+ * La musique ne joue que si elle est voulue et qu'aucune coupure n'est en cours.
  * Toute erreur audio est ignorée : le jeu continue sans musique.
  */
 class MusicPlayer(private val context: Context) {
 
     private var player: MediaPlayer? = null
+    private var wanted = false
+    private var holds = 0
 
-    fun play() {
+    @Synchronized
+    fun setWanted(value: Boolean) {
+        wanted = value
+        apply()
+    }
+
+    @Synchronized
+    fun hold() {
+        holds++
+        apply()
+    }
+
+    @Synchronized
+    fun unhold() {
+        holds = (holds - 1).coerceAtLeast(0)
+        apply()
+    }
+
+    @Synchronized
+    fun release() {
+        runCatching { player?.release() }
+        player = null
+    }
+
+    private fun apply() {
+        if (wanted && holds == 0) play() else pause()
+    }
+
+    private fun play() {
         runCatching {
             val p = player ?: MediaPlayer.create(context.applicationContext, R.raw.musique_attente)?.apply {
                 setAudioAttributes(
@@ -31,13 +64,8 @@ class MusicPlayer(private val context: Context) {
         }.onFailure { Log.w(TAG, "Lecture de la musique impossible", it) }
     }
 
-    fun pause() {
+    private fun pause() {
         runCatching { player?.takeIf { it.isPlaying }?.pause() }
-    }
-
-    fun release() {
-        runCatching { player?.release() }
-        player = null
     }
 
     private companion object {

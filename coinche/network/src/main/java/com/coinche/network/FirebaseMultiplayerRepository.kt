@@ -10,6 +10,7 @@ import com.coinche.domain.multiplayer.Room
 import com.coinche.domain.multiplayer.RoomCode
 import com.coinche.domain.multiplayer.RoomState
 import com.coinche.domain.multiplayer.RoomStatus
+import com.coinche.domain.multiplayer.VoiceMessage
 import com.coinche.domain.rules.GameRules
 import com.coinche.protocol.DbPaths
 import com.coinche.protocol.dto.ActionDto
@@ -23,7 +24,9 @@ import com.coinche.protocol.dto.SeatDto
 import com.coinche.protocol.dto.UserRoomDto
 import com.coinche.protocol.mapper.RoomMapper
 import com.coinche.protocol.mapper.RoomStateAssembler
+import android.util.Base64
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.database.ChildEventListener
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.DatabaseException
@@ -323,6 +326,70 @@ class FirebaseMultiplayerRepository(
         }
     }
 
+    // ==================================================================================== Messages vocaux
+
+    override suspend fun sendVoice(code: RoomCode, audio: ByteArray): Result<Unit> = call {
+        val me = requirePlayer()
+        require(audio.isNotEmpty() && audio.size <= VoiceMessage.MAX_AUDIO_BYTES) { "Message vocal trop long" }
+        val name = runCatching {
+            ref(DbPaths.member(code, me) + "/name").get().await().getValue(String::class.java)
+        }.getOrNull() ?: "Joueur"
+        val payload = mapOf(
+            "name" to name,
+            "audio" to Base64.encodeToString(audio, Base64.NO_WRAP),
+            "sentAt" to ServerValue.TIMESTAMP,
+        )
+        try {
+            ref(DbPaths.voice(code, me)).setValue(payload).await()
+        } catch (e: Exception) {
+            // Refus des règles : message précédent trop récent (anti-spam).
+            if (e.isPermissionDenied()) throw MultiplayerError.Rejected("Attendez quelques secondes entre deux messages vocaux") else throw e
+        }
+    }
+
+    override fun observeVoice(code: RoomCode): Flow<VoiceMessage> = callbackFlow {
+        val me = try {
+            requirePlayer()
+        } catch (e: Exception) {
+            close()
+            return@callbackFlow
+        }
+        // Heure serveur estimée : les messages déjà présents à l'ouverture (anciens) ne sont pas rejoués.
+        var serverOffset = 0L
+        val offsetRef = db.getReference(".info/serverTimeOffset")
+        val offsetListener = valueListener(onData = { serverOffset = it.getValue(Long::class.java) ?: 0L }, onError = { })
+        offsetRef.addValueEventListener(offsetListener)
+        val openedAt = System.currentTimeMillis()
+        val lastSeen = HashMap<String, Long>()
+
+        fun handle(snap: DataSnapshot) {
+            val uid = snap.key ?: return
+            if (uid == me.value) return
+            val sentAt = snap.child("sentAt").getValue(Long::class.java) ?: return
+            val audio = snap.child("audio").getValue(String::class.java) ?: return
+            if (sentAt <= (lastSeen[uid] ?: 0L)) return
+            lastSeen[uid] = sentAt
+            if (sentAt < openedAt + serverOffset - STALE_VOICE_MS) return
+            val bytes = runCatching { Base64.decode(audio, Base64.NO_WRAP) }.getOrNull() ?: return
+            val name = snap.child("name").getValue(String::class.java) ?: "Joueur"
+            trySend(VoiceMessage(PlayerId(uid), name, bytes, sentAt))
+        }
+
+        val voiceRef = ref(DbPaths.voice(code))
+        val listener = object : ChildEventListener {
+            override fun onChildAdded(snapshot: DataSnapshot, previousChildName: String?) = handle(snapshot)
+            override fun onChildChanged(snapshot: DataSnapshot, previousChildName: String?) = handle(snapshot)
+            override fun onChildRemoved(snapshot: DataSnapshot) = Unit
+            override fun onChildMoved(snapshot: DataSnapshot, previousChildName: String?) = Unit
+            override fun onCancelled(error: DatabaseError) = Unit
+        }
+        voiceRef.addChildEventListener(listener)
+        awaitClose {
+            voiceRef.removeEventListener(listener)
+            offsetRef.removeEventListener(offsetListener)
+        }
+    }
+
     // ==================================================================================== Écritures (horodatage serveur)
 
     /** Toutes les dates écrites par le client viennent du serveur (les règles exigent `<= now`). */
@@ -424,5 +491,8 @@ class FirebaseMultiplayerRepository(
 
     private companion object {
         const val CODE_ATTEMPTS = 5
+
+        /** Un message vocal plus vieux que cela à l'ouverture du salon n'est pas joué. */
+        const val STALE_VOICE_MS = 5_000L
     }
 }

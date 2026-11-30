@@ -89,6 +89,20 @@
       }
     },
 
+    "voice": {
+      "$code": {
+        ".read": "auth != null && root.child('rooms').child($code).child('members').child(auth.uid).exists()",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid && root.child('rooms').child($code).child('members').child(auth.uid).exists() && (!data.exists() || now >= data.child('sentAt').val() + 2500)",
+          ".validate": "newData.hasChildren(['name', 'audio', 'sentAt'])",
+          "name": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 20" },
+          "audio": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 22000" },
+          "sentAt": { ".validate": "newData.isNumber() && newData.val() === now" },
+          "$other": { ".validate": false }
+        }
+      }
+    },
+
     "userRooms": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",

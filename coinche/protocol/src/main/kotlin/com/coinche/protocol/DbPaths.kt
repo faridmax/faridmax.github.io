@@ -34,5 +34,9 @@ object DbPaths {
     fun presence(code: RoomCode) = "presence/${code.value}"
     fun presence(code: RoomCode, player: PlayerId) = "${presence(code)}/${player.value}"
 
+    /** Dernier message vocal de chaque membre (un emplacement par joueur, écrasé à chaque envoi). */
+    fun voice(code: RoomCode) = "voice/${code.value}"
+    fun voice(code: RoomCode, player: PlayerId) = "${voice(code)}/${player.value}"
+
     fun userRoom(player: PlayerId) = "userRooms/${player.value}"
 }

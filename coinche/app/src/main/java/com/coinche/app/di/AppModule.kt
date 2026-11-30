@@ -1,6 +1,11 @@
 package com.coinche.app.di
 
 import com.coinche.app.feedback.AndroidSoundPlayer
+import com.coinche.app.feedback.AndroidVoicePlayer
+import com.coinche.app.feedback.AndroidVoiceRecorder
+import com.coinche.app.feedback.MusicPlayer
+import com.coinche.app.feedback.VoicePlayer
+import com.coinche.app.feedback.VoiceRecorder
 import com.coinche.app.feedback.SoundPlayer
 import com.coinche.app.presentation.game.GameViewModel
 import com.coinche.app.presentation.online.OnlineViewModel
@@ -36,6 +41,7 @@ val dataModule = module {
 
 val appModule = module {
     single<SoundPlayer> { AndroidSoundPlayer() }
+    single { MusicPlayer(androidContext()) }
     // Bots et vitesse réels sont fournis à chaque nouvelle partie, d'après les réglages.
     single<GameEngineFactory> { GameEngineFactory { scope -> GameEngine(scope, CoincheBot.table(), Dealer()) } }
     viewModel { GameViewModel(get(), get(), get(), get(), get()) }
@@ -47,5 +53,7 @@ val onlineModule = module {
     // Firebase est initialisé paresseusement : sans google-services.json, l'appli démarre quand même
     // et le mode en ligne affiche simplement « indisponible ».
     single<MultiplayerRepository> { FirebaseMultiplayerRepository() }
-    viewModel { OnlineViewModel(get(), get(), get()) }
+    factory<VoiceRecorder> { AndroidVoiceRecorder(androidContext()) }
+    factory<VoicePlayer> { AndroidVoicePlayer(androidContext()) }
+    viewModel { OnlineViewModel(get(), get(), get(), get(), get(), get()) }
 }

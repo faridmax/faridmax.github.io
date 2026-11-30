@@ -4,7 +4,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.coinche.app.feedback.GameSound
 import com.coinche.app.feedback.Haptic
+import com.coinche.app.feedback.MusicPlayer
 import com.coinche.app.feedback.SoundPlayer
+import com.coinche.app.feedback.VoicePlayer
+import com.coinche.app.feedback.VoiceRecorder
+import com.coinche.domain.multiplayer.VoiceMessage
 import com.coinche.app.presentation.game.GameUiState
 import com.coinche.app.presentation.game.toUiState
 import com.coinche.domain.engine.GameEvent
@@ -58,6 +62,9 @@ class OnlineViewModel(
     private val repository: MultiplayerRepository,
     private val settingsRepository: SettingsRepository,
     private val soundPlayer: SoundPlayer,
+    private val voiceRecorder: VoiceRecorder,
+    private val voicePlayer: VoicePlayer,
+    private val music: MusicPlayer,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow<OnlineScreenState>(OnlineScreenState.Home())
@@ -75,10 +82,17 @@ class OnlineViewModel(
     private val _shownCards = MutableStateFlow<Map<Seat, List<Card>>>(emptyMap())
     val shownCards: StateFlow<Map<Seat, List<Card>>> = _shownCards.asStateFlow()
 
+    /** Enregistrement d'un message vocal en cours (bouton micro maintenu). */
+    private val _recording = MutableStateFlow(false)
+    val recording: StateFlow<Boolean> = _recording.asStateFlow()
+
     private val settings: StateFlow<GameSettings> =
         settingsRepository.settings.stateIn(viewModelScope, SharingStarted.Eagerly, GameSettings())
 
     private var observeJob: Job? = null
+    private var voiceJob: Job? = null
+    private var recordTimeout: Job? = null
+    private var currentRoom: Room? = null
     private var code: RoomCode? = null
     private var rotation: SeatRotation = SeatRotation(Seat.SOUTH)
     private var lastVersion = -1L
@@ -137,6 +151,7 @@ class OnlineViewModel(
         val current = code
         observeJob?.cancel()
         observeJob = null
+        stopVoiceChannel()
         code = null
         _bubbles.value = emptyMap()
         _shownCards.value = emptyMap()
@@ -169,6 +184,10 @@ class OnlineViewModel(
         observeJob = viewModelScope.launch {
             repository.observeRoomState(target).collect { onRoomState(target, it) }
         }
+        voiceJob?.cancel()
+        voiceJob = viewModelScope.launch {
+            repository.observeVoice(target).collect(::onVoice)
+        }
     }
 
     private fun onRoomState(target: RoomCode, room: RoomState) {
@@ -192,6 +211,7 @@ class OnlineViewModel(
             is RoomState.Closed -> {
                 report(room.reason)
                 observeJob?.cancel()
+                stopVoiceChannel()
                 code = null
                 _state.value = OnlineScreenState.Home()
                 openHome()
@@ -207,6 +227,7 @@ class OnlineViewModel(
         version: Long,
         events: List<GameEvent>,
     ) {
+        currentRoom = room
         rotation = SeatRotation(mySeat ?: Seat.SOUTH)
         val view = rotation.state(game).let(::withLabels)
         // Les événements ne sont joués qu'une fois par version d'état (bulles, sons).
@@ -263,6 +284,62 @@ class OnlineViewModel(
         }
     }
 
+    // ==================================================================================== Messages vocaux
+
+    /** Bouton micro enfoncé : l'enregistrement s'arrête et part tout seul au bout de 3 s. */
+    fun startVoice() {
+        if (code == null || _recording.value) return
+        // Musique coupée pendant l'enregistrement : le micro ne doit capter que la voix.
+        music.hold()
+        if (!voiceRecorder.start()) {
+            music.unhold()
+            _messages.tryEmit("Micro indisponible")
+            return
+        }
+        _recording.value = true
+        haptic(Haptic.TICK)
+        recordTimeout = viewModelScope.launch {
+            delay(VoiceMessage.MAX_DURATION_MS)
+            stopVoice()
+        }
+    }
+
+    /** Bouton micro relâché (ou 3 s écoulées) : envoi à la table. */
+    fun stopVoice() {
+        if (!_recording.value) return
+        recordTimeout?.cancel()
+        recordTimeout = null
+        _recording.value = false
+        val audio = voiceRecorder.stop()
+        music.unhold()
+        val target = code
+        if (audio == null || target == null) {
+            _messages.tryEmit("Maintenez le micro pour parler (3 secondes maximum)")
+            return
+        }
+        bubble(Seat.SOUTH, "🎤", 1_200)
+        viewModelScope.launch { repository.sendVoice(target, audio).onFailure(::report) }
+    }
+
+    private fun onVoice(message: VoiceMessage) {
+        val seat = currentRoom?.seatOf(message.from)?.let(rotation::toView)
+        // Musique coupée le temps du message, puis reprise automatique.
+        music.hold()
+        voicePlayer.play(message.audio, onDone = music::unhold)
+        if (seat != null) bubble(seat, "🎤 ${message.name}", VoiceMessage.MAX_DURATION_MS)
+        else _messages.tryEmit("🎤 ${message.name}")
+    }
+
+    private fun stopVoiceChannel() {
+        voiceJob?.cancel()
+        voiceJob = null
+        recordTimeout?.cancel()
+        if (_recording.value) music.unhold()
+        _recording.value = false
+        voiceRecorder.cancel()
+        voicePlayer.release()
+    }
+
     // ==================================================================================== Retours
 
     private fun report(error: Throwable) {
@@ -301,5 +378,6 @@ class OnlineViewModel(
 
     override fun onCleared() {
         observeJob?.cancel()
+        stopVoiceChannel()
     }
 }
