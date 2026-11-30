@@ -4,7 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -28,12 +29,13 @@ fun TargetScoreDialog(onChoose: (Int) -> Unit, onDismiss: () -> Unit) {
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("La première équipe qui atteint ce score gagne la partie.")
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     GameSettings.TARGET_SCORES.forEach { target ->
                         Button(
                             onClick = { onChoose(target) },
                             colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Ink),
-                            modifier = Modifier.width(110.dp).height(52.dp),
+                            contentPadding = PaddingValues(0.dp),
+                            modifier = Modifier.weight(1f).height(52.dp),
                         ) { Text("$target", fontSize = 20.sp, fontWeight = FontWeight.Bold) }
                     }
                 }
