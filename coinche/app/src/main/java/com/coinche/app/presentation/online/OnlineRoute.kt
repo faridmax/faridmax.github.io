@@ -117,6 +117,7 @@ fun OnlineRoute(viewModel: OnlineViewModel, onExit: () -> Unit) {
                     // En ligne, c'est l'arbitre qui lance la donne suivante.
                     onNextRound = {},
                     onNewGame = viewModel::leave,
+                    onQuit = { viewModel.leave(); onExit() },
                     onMenu = { confirmLeave = true },
                 ) }
                 VoiceButton(

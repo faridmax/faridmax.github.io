@@ -10,7 +10,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import com.coinche.app.presentation.components.AvatarImage
 import com.coinche.app.presentation.components.Avatars
-import com.coinche.app.presentation.menu.starsLabel
+import com.coinche.app.presentation.menu.StarBadge
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.offset
 import com.coinche.app.ui.theme.Gold
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -54,10 +56,13 @@ fun StatsScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                AvatarImage(settings.avatar, Modifier.size(84.dp).border(3.dp, Gold, CircleShape).padding(2.dp))
+                Box(Modifier.size(width = 120.dp, height = 88.dp)) {
+                    AvatarImage(settings.avatar, Modifier.size(84.dp).border(3.dp, Gold, CircleShape).padding(2.dp))
+                    StarBadge(s.stars, 60.dp, Modifier.align(Alignment.BottomEnd).offset(y = 4.dp))
+                }
                 Column {
                     Text(settings.playerName, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                    Text(starsLabel(s.stars), color = Gold, style = MaterialTheme.typography.titleLarge)
+                    Text(if (s.stars == 1) "1 étoile de mérite" else "${s.stars} étoiles de mérite", color = Gold)
                     Text("Prochaine étoile dans ${s.winsToNextStar} victoire(s)", style = MaterialTheme.typography.bodySmall)
                 }
             }

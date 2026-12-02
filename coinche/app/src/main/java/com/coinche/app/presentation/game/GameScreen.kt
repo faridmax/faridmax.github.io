@@ -96,6 +96,7 @@ fun GameRoute(viewModel: GameViewModel, onMenu: () -> Unit) {
         onBid = viewModel::onBid,
         onNextRound = viewModel::onNextRound,
         onNewGame = { viewModel.startNewGame() },
+        onQuit = onMenu,
         onMenu = onMenu,
     )
 }
@@ -123,6 +124,8 @@ fun GameScreen(
     onBid: (BidAction) -> Unit,
     onNextRound: () -> Unit,
     onNewGame: () -> Unit,
+    /** « Quitter » du bilan de fin de partie. */
+    onQuit: () -> Unit,
     onMenu: () -> Unit,
 ) {
     // --- Distribution animée à chaque nouvelle donne (le moteur attend dealAnimationMs) ---
@@ -296,6 +299,7 @@ fun GameScreen(
                     gameWinner = state.gameWinner,
                     onNextRound = onNextRound,
                     onNewGame = onNewGame,
+                    onQuit = onQuit,
                 )
             }
         }

@@ -42,7 +42,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
@@ -50,12 +49,12 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
-import androidx.compose.ui.graphics.drawscope.scale
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -63,8 +62,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.coinche.app.presentation.components.AvatarImage
-import com.coinche.app.presentation.components.Avatars
-import com.coinche.app.presentation.components.PlayingCard
 import com.coinche.app.ui.theme.FaceFrame
 import com.coinche.app.ui.theme.FeltBrush
 import com.coinche.app.ui.theme.Gold
@@ -75,9 +72,6 @@ import com.coinche.app.ui.theme.NamePlate
 import com.coinche.app.ui.theme.NamePlateDark
 import com.coinche.app.ui.theme.PanelBg
 import com.coinche.app.ui.theme.PanelBorder
-import com.coinche.domain.model.Card
-import com.coinche.domain.model.Rank
-import com.coinche.domain.model.Suit
 import com.coinche.domain.settings.GameSettings
 
 /**
@@ -115,19 +109,13 @@ fun MenuScreen(
             TokenPanel(tokens, onAdd = { buying = true }, modifier = Modifier.align(Alignment.TopEnd))
 
             Row(
-                Modifier.align(Alignment.Center).offset(y = (-8).dp).fillMaxWidth().height(222.dp).padding(horizontal = 8.dp),
+                Modifier.align(Alignment.Center).offset(y = (-15).dp).fillMaxWidth().height(234.dp).padding(horizontal = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally),
             ) {
                 GameSettings.TARGET_SCORES.forEachIndexed { i, target ->
-                    TableFrame(
-                        title = "Entraînement", footer = "$target points",
-                        onClick = { onTraining(target) }, modifier = Modifier.weight(1f).widthIn(max = 190.dp),
-                    ) { RobotTeam(i + 1) }
+                    TableFrame(FrameScene.entries[i], "$target", { onTraining(target) }, Modifier.weight(1f).widthIn(max = 190.dp))
                 }
-                TableFrame(
-                    title = "En ligne", footer = "entre amis", highlighted = true,
-                    onClick = onOnline, modifier = Modifier.weight(1f).widthIn(max = 190.dp),
-                ) { FriendsArt(player.avatar) }
+                TableFrame(FrameScene.GLOBE, "Amis", onOnline, Modifier.weight(1f).widthIn(max = 190.dp))
             }
 
             Row(
@@ -172,87 +160,51 @@ fun MenuScreen(
     }
 }
 
-/** Grand cadre de sélection : fronton bordeaux, vitrine ivoire, filet doré. */
+/** Cadre en verre dépoli : double bordure arrondie, titre clair, illustration, et plaque de score encastrée. */
 @Composable
 private fun TableFrame(
-    title: String,
+    scene: FrameScene,
     footer: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    highlighted: Boolean = false,
-    art: @Composable () -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val zoom by animateFloatAsState(if (pressed) 0.95f else 1f, label = "frame")
-    val shape = RoundedCornerShape(topStart = 60.dp, topEnd = 60.dp, bottomStart = 14.dp, bottomEnd = 14.dp)
+    val outer = RoundedCornerShape(12.dp)
+    val inner = RoundedCornerShape(7.dp)
+    val text = Color(0xFFDFF6F8)
     Column(
-        modifier.fillMaxHeight().scale(zoom).shadow(12.dp, shape)
-            .background(Brush.verticalGradient(listOf(NamePlate, NamePlateDark)), shape)
-            .border(if (highlighted) 4.dp else 2.dp, Gold, shape)
+        modifier.fillMaxHeight().scale(zoom).shadow(14.dp, outer)
+            .background(Brush.verticalGradient(listOf(Color(0xFF5B858D), Color(0xFF3B616B), Color(0xFF40606A))), outer)
+            .border(1.dp, Color(0xFF8DB4BA), outer)
             .clickable(interaction, indication = null, role = Role.Button, onClick = onClick)
-            .padding(8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+            .padding(6.dp),
+        verticalArrangement = Arrangement.spacedBy(5.dp),
     ) {
-        Text(
-            title, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif,
-            maxLines = 1, modifier = Modifier.padding(top = 12.dp, bottom = 6.dp),
-        )
-        Box(
-            Modifier.fillMaxWidth().weight(1f).background(
-                Brush.radialGradient(listOf(Color.White, FaceFrame, Color(0xFFE3CF9E))), RoundedCornerShape(10.dp),
-            ),
-            contentAlignment = Alignment.Center,
-        ) { art() }
-        Text(
-            footer, color = Gold, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 5.dp, bottom = 1.dp),
-        )
-    }
-}
-
-/** Un, deux ou trois robots selon la longueur de la partie. */
-@Composable
-private fun RobotTeam(count: Int) {
-    Canvas(Modifier.fillMaxSize().padding(6.dp)) {
-        val k = size.minDimension / 100f
-        val left = (size.width - 100f * k) / 2
-        val accents = listOf(Color(0xFF2E9C94), Color(0xFFD9822B), Color(0xFFC23A4E))
-        drawContext.transform.translate(left, (size.height - 100f * k) / 2)
-        scale(k, k, Offset.Zero) {
-            with(Avatars) {
-                when (count) {
-                    1 -> robotHead(Offset(50f, 56f), 1.3f, accents[0])
-                    2 -> {
-                        robotHead(Offset(26f, 46f), 0.86f, accents[0])
-                        robotHead(Offset(72f, 66f), 0.92f, accents[1])
-                    }
-                    else -> {
-                        robotHead(Offset(50f, 33f), 0.82f, accents[2])
-                        robotHead(Offset(21f, 74f), 0.82f, accents[0])
-                        robotHead(Offset(79f, 74f), 0.82f, accents[1])
-                    }
-                }
-            }
-        }
-        drawContext.transform.translate(-left, -(size.height - 100f * k) / 2)
-    }
-}
-
-@Composable
-private fun FriendsArt(mine: Int) {
-    Box(contentAlignment = Alignment.Center) {
-        listOf(Suit.HEARTS, Suit.SPADES).forEachIndexed { i, suit ->
-            PlayingCard(
-                Card(suit, Rank.ACE), width = 52.dp,
-                modifier = Modifier.offset(x = (i * 30 - 15).dp, y = (-18).dp).graphicsLayer { rotationZ = i * 24f - 12f },
+        Column(
+            Modifier.fillMaxWidth().weight(1f)
+                .background(Brush.linearGradient(listOf(Color(0xFF7499A0), Color(0xFF4C727C), Color(0xFF607E87))), inner)
+                .border(1.dp, Brush.verticalGradient(listOf(Color(0xFF9CC0C5), Color(0xFF6F929A))), inner),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(
+                scene.title, color = text, fontSize = 24.sp, maxLines = 1,
+                style = TextStyle(shadow = Shadow(Color.Black.copy(alpha = 0.5f), Offset(1f, 5f), 7f)),
+                modifier = Modifier.padding(top = 7.dp),
             )
+            FrameSceneArt(scene, Modifier.fillMaxWidth().weight(1f).padding(horizontal = 6.dp, vertical = 5.dp))
         }
-        val others = Avatars.opponents(mine)
-        Row(Modifier.offset(y = 34.dp), horizontalArrangement = Arrangement.spacedBy((-8).dp)) {
-            listOf(others[0], mine, others[1]).forEach {
-                AvatarImage(it, Modifier.size(50.dp).border(2.dp, Color.White, CircleShape))
-            }
+        Box(
+            Modifier.fillMaxWidth().height(42.dp)
+                .background(Brush.verticalGradient(listOf(Color(0xFF1B444D), Color(0xFF25575F), Color(0xFF26585F))), inner)
+                .border(1.dp, Brush.verticalGradient(listOf(Color(0xFF15363E), Color(0xFF4E7780))), inner),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                footer, color = text, fontSize = 25.sp, lineHeight = 25.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+                style = TextStyle(shadow = Shadow(Color.Black.copy(alpha = 0.5f), Offset(1f, 4f), 5f)),
+            )
         }
     }
 }
@@ -296,12 +248,15 @@ private fun ProfileCircle(player: HomePlayer, onClick: () -> Unit) {
         Modifier.clickable(remember { MutableInteractionSource() }, indication = null, role = Role.Button, onClickLabel = "Profil", onClick = onClick),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        AvatarImage(player.avatar, Modifier.size(72.dp).border(3.dp, Gold, CircleShape).padding(2.dp))
-        Spacer(Modifier.width(8.dp))
-        Column(Modifier.width(104.dp)) {
-            Text(player.name, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(starsLabel(player.stars), color = Gold, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+        Box(Modifier.size(width = 104.dp, height = 76.dp)) {
+            AvatarImage(player.avatar, Modifier.size(74.dp).border(3.dp, Gold, CircleShape).padding(2.dp))
+            StarBadge(player.stars, 52.dp, Modifier.align(Alignment.BottomEnd).offset(y = 4.dp))
         }
+        Spacer(Modifier.width(4.dp))
+        Text(
+            player.name, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 1,
+            overflow = TextOverflow.Ellipsis, modifier = Modifier.width(88.dp),
+        )
     }
 }
 

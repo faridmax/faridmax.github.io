@@ -10,6 +10,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -38,6 +39,7 @@ fun RoundResultDialog(
     gameWinner: Team?,
     onNextRound: () -> Unit,
     onNewGame: () -> Unit,
+    onQuit: () -> Unit,
 ) {
     val title = when {
         gameWinner == Team.NORTH_SOUTH -> "Victoire !"
@@ -79,6 +81,9 @@ fun RoundResultDialog(
                 ResultRow("Marqués", result.awardedPoints, bold = true)
                 ResultRow("Total", totalScores, bold = true)
             }
+        },
+        dismissButton = {
+            if (gameWinner != null) OutlinedButton(onClick = onQuit) { Text("Quitter") }
         },
         confirmButton = {
             if (gameWinner != null) {
