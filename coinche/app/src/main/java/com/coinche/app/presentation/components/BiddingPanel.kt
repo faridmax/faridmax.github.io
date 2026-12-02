@@ -42,6 +42,7 @@ import com.coinche.app.ui.theme.PanelBg
 import com.coinche.app.ui.theme.PanelBorder
 import com.coinche.domain.model.BidAction
 import com.coinche.domain.model.ContractLevel
+import com.coinche.domain.model.Seat
 import com.coinche.domain.model.TrumpMode
 
 /**
@@ -55,6 +56,7 @@ fun BiddingPanel(
     panel: BidPanelUi,
     onBid: (BidAction) -> Unit,
     modifier: Modifier = Modifier,
+    seatName: (Seat) -> String = { it.label },
 ) {
     val options = panel.options
     var level by remember(options.availableLevels) { mutableStateOf(options.availableLevels.firstOrNull()) }
@@ -70,7 +72,7 @@ fun BiddingPanel(
     ) {
         Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
-                panel.highest?.let { "Enchère en cours : ${it.action.label} (${it.seat.label})" } ?: "À vous d'ouvrir les enchères",
+                panel.highest?.let { "Enchère en cours : ${it.action.label} (${seatName(it.seat)})" } ?: "À vous d'ouvrir les enchères",
                 fontSize = 13.sp, color = Gold, fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.align(Alignment.CenterHorizontally),
             )

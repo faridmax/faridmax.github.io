@@ -59,7 +59,7 @@ private fun avatarColors(seat: Seat): List<Color> = when (seat) {
 }
 
 /**
- * Place d'un joueur : avatar rond (anneau doré pulsant quand c'est son tour, pastille « D » du donneur),
+ * Place d'un joueur : avatar rond (anneau doré pulsant quand c'est son tour),
  * plaque de nom, badge du contrat s'il est preneur, et bulle d'enchère / d'annonce au-dessus.
  */
 @Composable
@@ -122,16 +122,6 @@ private fun Avatar(seat: SeatUi, size: Dp) {
                     color = Color.White, fontWeight = FontWeight.Bold, fontSize = (size.value * 0.45f).sp,
                 )
             }
-        }
-        if (seat.isDealer) {
-            Box(
-                Modifier
-                    .align(Alignment.BottomStart)
-                    .size(18.dp)
-                    .background(Color.White, CircleShape)
-                    .border(1.dp, Ink, CircleShape),
-                contentAlignment = Alignment.Center,
-            ) { Text("D", color = Ink, fontSize = 10.sp, fontWeight = FontWeight.Bold) }
         }
     }
 }

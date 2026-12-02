@@ -1,6 +1,7 @@
 package com.coinche.referee
 
 import com.coinche.domain.ai.BotLevel
+import com.coinche.domain.ai.BotNames
 import com.coinche.domain.ai.CoincheBot
 import com.coinche.domain.engine.Dealer
 import com.coinche.domain.engine.GameAction
@@ -69,10 +70,11 @@ class RefereeCore(
         }
 
         // Sièges définitifs : humains assis + bots sur les places vides.
+        val botNames = BotNames.pick(Seat.entries.size, taken = humans.values.map { it.name }).iterator()
         val seats = Seat.entries.associate { seat ->
             seat.name to (
                 snap.seats[seat.name]?.takeIf { it.uid != null }?.copy(botControlled = false, connected = true)
-                    ?: SeatDto(uid = null, name = "Bot ${seat.label}", botControlled = true, connected = true)
+                    ?: SeatDto(uid = null, name = botNames.next(), botControlled = true, connected = true)
                 )
         }
         val players = Seat.entries.associateWith { seat ->

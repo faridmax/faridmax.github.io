@@ -68,7 +68,7 @@ fun FriendsScreen(viewModel: HomeViewModel, onInvite: (PlayerProfile) -> Unit, o
             ) {
                 Text("Votre code ami", style = MaterialTheme.typography.labelLarge)
                 Text(
-                    myCode ?: "Connexion…", color = Gold, fontSize = 26.sp, fontWeight = FontWeight.Bold,
+                    myCode ?: "Connexion…", color = MaterialTheme.colorScheme.primary, fontSize = 26.sp, fontWeight = FontWeight.Bold,
                     fontFamily = FontFamily.Monospace,
                 )
                 OutlinedButton(
@@ -98,7 +98,7 @@ fun FriendsScreen(viewModel: HomeViewModel, onInvite: (PlayerProfile) -> Unit, o
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 if (requests.isNotEmpty()) {
-                    Text("Demandes reçues", style = MaterialTheme.typography.titleMedium, color = Gold)
+                    Text("Demandes reçues", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                     requests.forEach { p ->
                         PlayerRow(p) {
                             TextButton(onClick = { viewModel.decline(p.id) }) { Text("Refuser") }
@@ -106,7 +106,7 @@ fun FriendsScreen(viewModel: HomeViewModel, onInvite: (PlayerProfile) -> Unit, o
                         }
                     }
                 }
-                Text("Mes amis (${friends.size})", style = MaterialTheme.typography.titleMedium, color = Gold)
+                Text("Mes amis (${friends.size})", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                 if (friends.isEmpty()) {
                     Text("Échangez vos codes ami : votre ami devra accepter la demande. Vous pourrez ensuite l'inviter à jouer ici.")
                 }

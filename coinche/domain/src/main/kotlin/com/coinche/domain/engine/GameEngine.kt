@@ -85,10 +85,11 @@ class GameEngine(
         rules: GameRules = GameRules(),
         bots: Map<Seat, BotStrategy> = this.bots,
         timing: EngineTiming = this.timing,
+        botNames: Map<Seat, String> = emptyMap(),
     ) {
         this.bots = bots
         this.timing = timing
-        synchronized(lock) { _state.value = GameState.initial(humanName, rules) }
+        synchronized(lock) { _state.value = GameState.initial(humanName, rules, botNames) }
         startAutomation()
         dispatch(GameAction.StartRound(dealer.newDeck()))
     }

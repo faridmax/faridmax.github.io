@@ -31,7 +31,6 @@ data class SeatUi(
     val seat: Seat,
     val name: String,
     val cardCount: Int,
-    val isDealer: Boolean,
     val isActive: Boolean,
     val isTaker: Boolean,
     /** Dernière enchère, affichée pendant la phase d'enchères. */
@@ -100,7 +99,6 @@ fun GameState.toUiState(): GameUiState {
                 seat = seat,
                 name = player.name,
                 cardCount = player.hand.size,
-                isDealer = seat == dealer,
                 isActive = seat == currentSeat && (inBidding || phase == GamePhase.Playing),
                 isTaker = contract?.taker == seat,
                 lastBid = if (inBidding) lastBids[seat] else null,

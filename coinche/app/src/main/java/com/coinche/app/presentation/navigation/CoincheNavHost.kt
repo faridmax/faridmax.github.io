@@ -96,8 +96,9 @@ fun CoincheNavHost() {
                     )
                 }
                 Screen.GAME -> {
-                    val (north, east, west) = Avatars.opponents(player.avatar)
-                    val avatars = mapOf(Seat.SOUTH to player.avatar, Seat.NORTH to north, Seat.EAST to east, Seat.WEST to west)
+                    val game by gameViewModel.uiState.collectAsStateWithLifecycle()
+                    val bots = game.seats.filterKeys { it != Seat.SOUTH }.mapValues { it.value.name }
+                    val avatars = remember(bots, player.avatar) { Avatars.forBots(bots, player.avatar) + (Seat.SOUTH to player.avatar) }
                     CompositionLocalProvider(LocalSeatAvatars provides avatars) { GameRoute(gameViewModel, onMenu = toMenu) }
                 }
                 Screen.ONLINE -> OnlineRoute(onlineViewModel, onExit = toMenu)

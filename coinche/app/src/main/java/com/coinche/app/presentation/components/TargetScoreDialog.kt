@@ -16,7 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.coinche.app.ui.theme.Gold
+import com.coinche.app.ui.theme.GlassAccent
 import com.coinche.app.ui.theme.Ink
 import com.coinche.domain.settings.GameSettings
 
@@ -33,7 +33,7 @@ fun TargetScoreDialog(onChoose: (Int) -> Unit, onDismiss: () -> Unit) {
                     GameSettings.TARGET_SCORES.forEach { target ->
                         Button(
                             onClick = { onChoose(target) },
-                            colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Ink),
+                            colors = ButtonDefaults.buttonColors(containerColor = GlassAccent, contentColor = Ink),
                             contentPadding = PaddingValues(0.dp),
                             modifier = Modifier.weight(1f).height(52.dp),
                         ) { Text("$target", fontSize = 20.sp, fontWeight = FontWeight.Bold) }

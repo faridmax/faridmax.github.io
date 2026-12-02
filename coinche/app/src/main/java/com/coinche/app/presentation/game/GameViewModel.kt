@@ -6,6 +6,7 @@ import com.coinche.app.di.GameEngineFactory
 import com.coinche.app.feedback.GameSound
 import com.coinche.app.feedback.Haptic
 import com.coinche.app.feedback.SoundPlayer
+import com.coinche.domain.ai.BotNames
 import com.coinche.domain.ai.CoincheBot
 import com.coinche.domain.engine.EngineTiming
 import com.coinche.domain.engine.GameEvent
@@ -121,6 +122,7 @@ class GameViewModel(
                 rules = s.rules,
                 bots = CoincheBot.table(s.botLevel),
                 timing = s.speed.timing,
+                botNames = listOf(Seat.WEST, Seat.NORTH, Seat.EAST).zip(BotNames.pick(3, taken = listOf(s.playerName))).toMap(),
             )
         }
     }

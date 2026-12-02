@@ -156,12 +156,13 @@ data class GameState(
         fun initial(
             humanName: String = "Vous",
             rules: GameRules = GameRules(),
+            botNames: Map<Seat, String> = emptyMap(),
         ): GameState = GameState(
             players = mapOf(
                 Seat.SOUTH to Player(Seat.SOUTH, humanName, PlayerType.HUMAN),
-                Seat.EAST to Player(Seat.EAST, "Est", PlayerType.BOT),
-                Seat.NORTH to Player(Seat.NORTH, "Nord", PlayerType.BOT),
-                Seat.WEST to Player(Seat.WEST, "Ouest", PlayerType.BOT),
+                Seat.EAST to Player(Seat.EAST, botNames[Seat.EAST] ?: "Est", PlayerType.BOT),
+                Seat.NORTH to Player(Seat.NORTH, botNames[Seat.NORTH] ?: "Nord", PlayerType.BOT),
+                Seat.WEST to Player(Seat.WEST, botNames[Seat.WEST] ?: "Ouest", PlayerType.BOT),
             ),
             rules = rules,
         )

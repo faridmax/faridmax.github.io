@@ -51,9 +51,9 @@ fun FrameSceneArt(scene: FrameScene, modifier: Modifier = Modifier) {
             listOf(Suit.CLUBS, Suit.DIAMONDS, Suit.SPADES, Suit.HEARTS).forEachIndexed { i, suit ->
                 val t = i - 1.5f
                 PlayingCard(
-                    Card(suit, Rank.JACK), width = 62.dp,
+                    Card(suit, Rank.JACK), width = 50.dp,
                     modifier = Modifier
-                        .offset(x = (t * 22).dp, y = (kotlin.math.abs(t) * 4).dp)
+                        .offset(x = (t * 17).dp, y = (kotlin.math.abs(t) * 4).dp)
                         .graphicsLayer { rotationZ = t * 11f },
                 )
             }

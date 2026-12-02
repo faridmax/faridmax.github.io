@@ -35,16 +35,23 @@ val CardBackDark = Color(0xFF5E1520)
 val FaceFrame = Color(0xFFF6EBD0)
 
 private val CoincheColors = darkColorScheme(
-    primary = Gold,
-    onPrimary = Color(0xFF3A2A00),
-    secondary = Color(0xFF9AD0C8),
-    onSecondary = Color(0xFF00332F),
-    background = FeltDark,
-    onBackground = Color.White,
-    surface = Color(0xFF123D3A),
-    onSurface = Color.White,
-    surfaceVariant = Color(0xFF1C504C),
-    onSurfaceVariant = Color(0xFFCFE6E2),
+    primary = GlassAccent,
+    onPrimary = Color(0xFF12343B),
+    secondary = GlassBorder,
+    onSecondary = Color(0xFF12343B),
+    secondaryContainer = Color(0xFF6F9AA3),
+    onSecondaryContainer = Color.White,
+    background = GlassPlateDark,
+    onBackground = GlassText,
+    surface = GlassPlate,
+    onSurface = GlassText,
+    surfaceVariant = GlassPanelLight,
+    onSurfaceVariant = Color(0xFFCFE6E9),
+    surfaceContainer = GlassPanel,
+    surfaceContainerHigh = GlassPanel,
+    surfaceContainerHighest = GlassPanelLight,
+    outline = GlassBorder,
+    outlineVariant = Color(0xFF5F8690),
 )
 
 @Composable

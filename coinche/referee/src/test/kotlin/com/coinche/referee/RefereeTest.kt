@@ -1,6 +1,7 @@
 package com.coinche.referee
 
 import com.coinche.domain.ai.BotLevel
+import com.coinche.domain.ai.BotNames
 import com.coinche.domain.ai.CoincheBot
 import com.coinche.domain.engine.viewFor
 import com.coinche.domain.model.BidAction
@@ -93,6 +94,7 @@ class RefereeTest {
         assertEquals(RoomStatus.PLAYING.name, store.meta?.status)
         assertTrue(store.seats.getValue("EAST").botControlled && store.seats.getValue("WEST").botControlled)
         assertEquals("Farid", store.seats.getValue("SOUTH").name)
+        assertTrue(listOf("EAST", "WEST").all { BotNames.isKnown(store.seats.getValue(it).name) })
         // Donneur Est → Sud (humain) ouvre : l'arbitre s'arrête et attend Farid.
         assertEquals("BIDDING", public.phase)
         assertEquals(Seat.SOUTH, humanToPlay())

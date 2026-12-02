@@ -41,8 +41,8 @@ data class RefereeTiming(
     val botMoveMs: Long = 900,
     val trickDisplayMs: Long = 1_500,
     val redealMs: Long = 2_000,
-    /** Bilan de fin de donne affiché avant la donne suivante. */
-    val nextRoundMs: Long = 8_000,
+    /** Animation de fin de donne (2,4 à 3,6 s côté client) puis 3 s de bilan. */
+    val nextRoundMs: Long = 6_500,
     /** Délai avant qu'un bot remplace un joueur déconnecté. */
     val disconnectGraceMs: Long = 15_000,
     /** Joueur connecté mais inactif : l'arbitre joue pour lui au-delà de ce délai. */

@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import com.coinche.domain.ai.BotNames
 import com.coinche.domain.model.Seat
 
 /** Portraits affichés à la table (place → numéro) ; une place absente garde son initiale. */
@@ -58,8 +59,15 @@ object Avatars {
 
     fun label(id: Int) = if (id == ROBOT) "Robot" else looks[Math.floorMod(id, count)].label
 
-    /** Trois portraits différents de [mine], pour les adversaires hors ligne. */
-    fun opponents(mine: Int): List<Int> = listOf(1, 4, 6, 3, 5).filter { it != mine }.take(3)
+    /** Portraits des bots hors ligne, accordés à leur prénom et différents de [mine]. */
+    fun forBots(names: Map<Seat, String>, mine: Int): Map<Seat, Int> {
+        val free = looks.indices.filter { it != mine }.toMutableList()
+        return names.mapValues { (_, name) ->
+            val id = free.firstOrNull { !BotNames.isKnown(name) || looks[it].woman == BotNames.isWoman(name) } ?: free.first()
+            free -= id
+            id
+        }
+    }
 
     fun draw(scope: DrawScope, id: Int) {
         val s = scope.size.minDimension / 100f

@@ -24,6 +24,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.coinche.app.presentation.shortLabel
 import com.coinche.domain.model.RoundResult
+import com.coinche.domain.model.Seat
 import com.coinche.domain.model.Team
 import com.coinche.domain.model.TeamScores
 import kotlinx.coroutines.delay
@@ -40,6 +41,7 @@ fun RoundResultDialog(
     onNextRound: () -> Unit,
     onNewGame: () -> Unit,
     onQuit: () -> Unit,
+    seatName: (Seat) -> String = { it.label },
 ) {
     val title = when {
         gameWinner == Team.NORTH_SOUTH -> "Victoire !"
@@ -67,7 +69,7 @@ fun RoundResultDialog(
             ) {
                 val c = result.contract
                 Text(
-                    "${c.shortLabel} par ${c.taker.label} : " + if (result.contractMade) "réussi" else "chuté",
+                    "${c.shortLabel} par ${seatName(c.taker)} : " + if (result.contractMade) "réussi" else "chuté",
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 result.capotTeam?.let { Text("Capot pour ${if (it == Team.NORTH_SOUTH) "nous" else "eux"} !", fontWeight = FontWeight.Bold) }
@@ -99,7 +101,7 @@ fun RoundResultDialog(
     )
 }
 
-private const val AUTO_NEXT_SECONDS = 5
+private const val AUTO_NEXT_SECONDS = 3
 
 @Composable
 private fun ResultRow(label: String, values: TeamScores, bold: Boolean = false) =

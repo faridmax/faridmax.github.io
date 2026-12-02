@@ -44,14 +44,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.coinche.app.ui.theme.FeltBrush
-import com.coinche.app.ui.theme.Gold
+import com.coinche.app.ui.theme.GlassScreenBrush
+import com.coinche.app.ui.theme.GlassAccent
 import com.coinche.app.ui.theme.Ink
 import com.coinche.app.ui.theme.MatFill
 import com.coinche.app.ui.theme.MatLine
 import com.coinche.app.ui.theme.NamePlate
-import com.coinche.app.ui.theme.PanelBg
-import com.coinche.app.ui.theme.PanelBorder
+import com.coinche.app.ui.theme.GlassPanel
+import com.coinche.app.ui.theme.GlassBorder
 import com.coinche.domain.model.Seat
 import com.coinche.domain.model.Team
 import com.coinche.domain.multiplayer.PlayerProfile
@@ -80,7 +80,7 @@ fun LobbyScreen(
     val room = lobby.room
     var fillWithBots by rememberSaveable { mutableStateOf(true) }
     Row(
-        Modifier.fillMaxSize().background(FeltBrush).safeDrawingPadding().padding(12.dp),
+        Modifier.fillMaxSize().background(GlassScreenBrush).safeDrawingPadding().padding(12.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         // ---------------------------------------------------------------- Code + joueurs
@@ -88,7 +88,7 @@ fun LobbyScreen(
             TextButton(onClick = onLeave) { Text("← Quitter le salon", color = Color.White) }
             Text("Code du salon", color = Color(0xFFCFE6E2), fontSize = 12.sp)
             Text(
-                room.code.value, color = Gold, fontSize = 32.sp, fontWeight = FontWeight.ExtraBold,
+                room.code.value, color = GlassAccent, fontSize = 32.sp, fontWeight = FontWeight.ExtraBold,
                 fontFamily = FontFamily.Monospace, letterSpacing = 4.sp,
             )
             val context = LocalContext.current
@@ -99,17 +99,17 @@ fun LobbyScreen(
                     val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
                     context.startActivity(Intent.createChooser(send, "Inviter des amis"))
                 },
-                border = BorderStroke(1.dp, Gold),
+                border = BorderStroke(1.dp, GlassAccent),
                 contentPadding = SlotButtonPadding,
                 modifier = Modifier.fillMaxWidth().height(34.dp),
-            ) { Text("Partager le code", color = Gold) }
+            ) { Text("Partager le code", color = GlassAccent) }
             var choosingFriend by remember { mutableStateOf(false) }
             OutlinedButton(
                 onClick = { choosingFriend = true },
-                border = BorderStroke(1.dp, Gold),
+                border = BorderStroke(1.dp, GlassAccent),
                 contentPadding = SlotButtonPadding,
                 modifier = Modifier.fillMaxWidth().height(34.dp),
-            ) { Text("Inviter un ami", color = Gold) }
+            ) { Text("Inviter un ami", color = GlassAccent) }
             if (choosingFriend) {
                 AlertDialog(
                     onDismissRequest = { choosingFriend = false },
@@ -179,18 +179,18 @@ fun LobbyScreen(
         Panel(Modifier.width(190.dp).fillMaxHeight()) {
             Text("Mise : 1 jeton · Pot : 4 jetons", color = Color(0xFFCFE6E2), fontSize = 12.sp)
             if (lobby.isHost) {
-                Text("Vous êtes l'hôte", color = Gold, fontWeight = FontWeight.Bold)
+                Text("Vous êtes l'hôte", color = GlassAccent, fontWeight = FontWeight.Bold)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Bots sur les places libres", color = Color.White, fontSize = 13.sp, modifier = Modifier.weight(1f))
                     Switch(
                         checked = fillWithBots, onCheckedChange = { fillWithBots = it },
-                        colors = SwitchDefaults.colors(checkedTrackColor = Gold),
+                        colors = SwitchDefaults.colors(checkedTrackColor = GlassAccent),
                     )
                 }
                 val canStart = room.canStart(lobby.me, fillWithBots)
                 Button(
                     onClick = { onStart(fillWithBots) }, enabled = canStart,
-                    colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Ink),
+                    colors = ButtonDefaults.buttonColors(containerColor = GlassAccent, contentColor = Ink),
                     modifier = Modifier.fillMaxWidth().height(48.dp),
                 ) { Text("Lancer la partie", fontWeight = FontWeight.Bold) }
                 Text(
@@ -202,7 +202,7 @@ fun LobbyScreen(
                     color = Color(0xFFCFE6E2), fontSize = 12.sp,
                 )
             } else {
-                Text("En attente de l'hôte…", color = Gold, fontWeight = FontWeight.Bold)
+                Text("En attente de l'hôte…", color = GlassAccent, fontWeight = FontWeight.Bold)
                 Text(
                     if (lobby.mySeat == null) "Choisissez une place autour de la table."
                     else "Vous êtes assis en ${lobby.mySeat!!.label}. La partie démarrera quand l'hôte la lancera.",
@@ -221,8 +221,8 @@ private fun SeatSlot(seat: Seat, lobby: RoomState.Lobby, onSelect: (Seat?) -> Un
     Surface(
         modifier = modifier.width(112.dp),
         shape = RoundedCornerShape(12.dp),
-        color = if (mine) NamePlate else PanelBg,
-        border = BorderStroke(if (mine) 2.dp else 1.dp, if (mine) Gold else teamColor),
+        color = if (mine) NamePlate else GlassPanel,
+        border = BorderStroke(if (mine) 2.dp else 1.dp, if (mine) GlassAccent else teamColor),
         contentColor = Color.White,
     ) {
         Column(Modifier.padding(horizontal = 10.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -231,12 +231,12 @@ private fun SeatSlot(seat: Seat, lobby: RoomState.Lobby, onSelect: (Seat?) -> Un
                 mine -> {
                     Text("Vous", fontWeight = FontWeight.Bold)
                     TextButton(onClick = { onSelect(null) }, contentPadding = SlotButtonPadding, modifier = Modifier.height(28.dp)) {
-                        Text("Se lever", color = Gold, fontSize = 12.sp)
+                        Text("Se lever", color = GlassAccent, fontSize = 12.sp)
                     }
                 }
                 occupant != null -> Text(occupant.name, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = 1)
                 else -> TextButton(onClick = { onSelect(seat) }, contentPadding = SlotButtonPadding, modifier = Modifier.height(32.dp)) {
-                    Text("S'asseoir", color = Gold, fontWeight = FontWeight.Bold, maxLines = 1)
+                    Text("S'asseoir", color = GlassAccent, fontWeight = FontWeight.Bold, maxLines = 1)
                 }
             }
         }
@@ -248,8 +248,8 @@ private fun Panel(modifier: Modifier, content: @Composable () -> Unit) {
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(16.dp),
-        color = PanelBg,
-        border = BorderStroke(1.dp, PanelBorder),
+        color = GlassPanel,
+        border = BorderStroke(1.dp, GlassBorder),
         contentColor = Color.White,
     ) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { content() }

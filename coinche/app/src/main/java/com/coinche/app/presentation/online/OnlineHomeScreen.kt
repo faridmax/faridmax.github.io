@@ -42,11 +42,11 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.coinche.app.ui.theme.FeltBrush
-import com.coinche.app.ui.theme.Gold
+import com.coinche.app.ui.theme.GlassScreenBrush
+import com.coinche.app.ui.theme.GlassAccent
 import com.coinche.app.ui.theme.Ink
-import com.coinche.app.ui.theme.PanelBg
-import com.coinche.app.ui.theme.PanelBorder
+import com.coinche.app.ui.theme.GlassPanel
+import com.coinche.app.ui.theme.GlassBorder
 
 /** Accueil en ligne : deux cartes côte à côte (paysage) — créer un salon / rejoindre avec un code. */
 @Composable
@@ -66,14 +66,14 @@ fun OnlineHomeScreen(
     }
     var codeInput by rememberSaveable { mutableStateOf("") }
     Column(
-        Modifier.fillMaxSize().background(FeltBrush).safeDrawingPadding().padding(horizontal = 24.dp, vertical = 12.dp),
+        Modifier.fillMaxSize().background(GlassScreenBrush).safeDrawingPadding().padding(horizontal = 24.dp, vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(Modifier.fillMaxWidth()) {
             TextButton(onClick = onBack, modifier = Modifier.align(Alignment.CenterStart)) { Text("← Menu", color = Color.White) }
             Text(
                 "Jouer en ligne", modifier = Modifier.align(Alignment.Center),
-                color = Gold, fontSize = 28.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif,
+                color = GlassAccent, fontSize = 28.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif,
             )
         }
         Text(
@@ -89,7 +89,7 @@ fun OnlineHomeScreen(
             HomeCard("Créer une partie", "Un code à partager avec vos amis. Mise : 1 jeton par partie.") {
                 Button(
                     onClick = { choosingTarget = true }, enabled = !state.busy,
-                    colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Ink),
+                    colors = ButtonDefaults.buttonColors(containerColor = GlassAccent, contentColor = Ink),
                     modifier = Modifier.fillMaxWidth().height(46.dp),
                 ) { Text("Créer un salon", fontWeight = FontWeight.Bold) }
             }
@@ -105,7 +105,7 @@ fun OnlineHomeScreen(
                     modifier = Modifier.fillMaxWidth(),
                 )
                 val canJoin = !state.busy && codeInput.length == 6
-                val joinColor = if (canJoin) Gold else Color.White.copy(alpha = 0.35f)
+                val joinColor = if (canJoin) GlassAccent else Color.White.copy(alpha = 0.35f)
                 OutlinedButton(
                     onClick = { onJoin(codeInput) }, enabled = canJoin,
                     border = BorderStroke(1.5.dp, joinColor),
@@ -116,9 +116,9 @@ fun OnlineHomeScreen(
 
         Box(Modifier.height(44.dp), contentAlignment = Alignment.Center) {
             when {
-                state.busy -> CircularProgressIndicator(color = Gold, modifier = Modifier.size(28.dp))
+                state.busy -> CircularProgressIndicator(color = GlassAccent, modifier = Modifier.size(28.dp))
                 state.lastRoom != null -> TextButton(onClick = onResume) {
-                    Text("↻ Revenir au salon ${state.lastRoom.value}", color = Gold, fontWeight = FontWeight.SemiBold)
+                    Text("↻ Revenir au salon ${state.lastRoom.value}", color = GlassAccent, fontWeight = FontWeight.SemiBold)
                 }
             }
         }
@@ -130,12 +130,12 @@ private fun HomeCard(title: String, subtitle: String, content: @Composable () ->
     Surface(
         modifier = Modifier.width(330.dp),
         shape = RoundedCornerShape(18.dp),
-        color = PanelBg,
-        border = BorderStroke(1.dp, PanelBorder),
+        color = GlassPanel,
+        border = BorderStroke(1.dp, GlassBorder),
         contentColor = Color.White,
     ) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(title, style = MaterialTheme.typography.titleLarge, color = Gold, fontWeight = FontWeight.Bold)
+            Text(title, style = MaterialTheme.typography.titleLarge, color = GlassAccent, fontWeight = FontWeight.Bold)
             Text(subtitle, fontSize = 13.sp, color = Color(0xFFCFE6E2))
             content()
         }

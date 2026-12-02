@@ -63,6 +63,7 @@ import com.coinche.app.ui.theme.PanelBorder
 import com.coinche.domain.model.BidAction
 import com.coinche.domain.model.Card
 import com.coinche.domain.model.Seat
+import kotlinx.coroutines.delay
 
 /** [viewModel] est fourni par la navigation (portée Activity) pour que la partie survive au menu. */
 @Composable
@@ -100,6 +101,9 @@ fun GameRoute(viewModel: GameViewModel, onMenu: () -> Unit) {
         onMenu = onMenu,
     )
 }
+
+/** Durée de « Je commence » après la distribution, si le joueur réfléchit. */
+private const val STARTER_BUBBLE_MS = 2_500L
 
 /**
  * Table en paysage :
@@ -141,6 +145,16 @@ fun GameScreen(
     }
     val progress = deal.value
     val dealing = progress < DealSequence.TOTAL
+    // « Je commence » : sur le joueur qui ouvre, de la fin de la distribution à sa première enchère.
+    var starterShown by remember(state.roundNumber) { mutableStateOf(false) }
+    LaunchedEffect(state.roundNumber, dealing) {
+        if (!dealing) {
+            delay(STARTER_BUBBLE_MS)
+            starterShown = true
+        }
+    }
+    val announceStarter = state.isFreshDeal && !starterShown && progress >= DealSequence.TOTAL * 0.6f
+    val shownBubbles = if (announceStarter) bubbles + (state.dealer.next() to "Je commence") else bubbles
     val dealOrder = remember(state.dealer) { DealSequence.order(state.dealer) }
     fun dealtCards(seat: Seat, actual: Int): Int =
         if (dealing) DealSequence.dealtCount(dealOrder, seat, progress).coerceAtMost(actual) else actual
@@ -199,27 +213,27 @@ fun GameScreen(
                             cards.forEach { c -> PlayingCard(c, width = 32.dp, compact = true) }
                         }
                     }
-                    SpeechBubble(bubbles[Seat.NORTH] ?: north.lastBid)
+                    SpeechBubble(shownBubbles[Seat.NORTH] ?: north.lastBid)
                 }
             }
         }
         state.seats[Seat.WEST]?.let {
             PlayerSeatView(
-                it, bubbles[Seat.WEST], state.contract,
+                it, shownBubbles[Seat.WEST], state.contract,
                 Modifier.align(Alignment.CenterStart).padding(start = 12.dp).offset(y = 36.dp),
                 shownCards = shownCards[Seat.WEST].orEmpty(),
             )
         }
         state.seats[Seat.EAST]?.let {
             PlayerSeatView(
-                it, bubbles[Seat.EAST], state.contract,
+                it, shownBubbles[Seat.EAST], state.contract,
                 Modifier.align(Alignment.CenterEnd).padding(end = 12.dp).offset(y = 36.dp),
                 shownCards = shownCards[Seat.EAST].orEmpty(),
             )
         }
         state.seats[Seat.SOUTH]?.let {
             PlayerSeatView(
-                it, bubbles[Seat.SOUTH], state.contract,
+                it, shownBubbles[Seat.SOUTH], state.contract,
                 Modifier.align(Alignment.BottomStart).padding(start = 12.dp, bottom = 10.dp),
                 shownCards = shownCards[Seat.SOUTH].orEmpty(),
             )
@@ -282,7 +296,7 @@ fun GameScreen(
             exit = scaleOut(targetScale = 0.9f) + fadeOut(),
             modifier = Modifier.align(Alignment.Center).offset(y = (-14).dp),
         ) {
-            lastPanel.value?.let { BiddingPanel(it, onBid) }
+            lastPanel.value?.let { BiddingPanel(it, onBid, seatName = { s -> state.seats[s]?.name ?: s.label }) }
         }
 
         SnackbarHost(snackbar, Modifier.align(Alignment.TopCenter).padding(top = 96.dp))
@@ -300,6 +314,7 @@ fun GameScreen(
                     onNextRound = onNextRound,
                     onNewGame = onNewGame,
                     onQuit = onQuit,
+                    seatName = { s -> state.seats[s]?.name ?: s.label },
                 )
             }
         }

@@ -88,10 +88,6 @@ fun SettingsScreen(
             Toggle("Vibrations", settings.hapticsEnabled) { v -> viewModel.update { it.copy(hapticsEnabled = v) } }
 
             Section("Partie")
-            Text("Partie en", style = MaterialTheme.typography.labelLarge)
-            ChipRow(GameSettings.TARGET_SCORES, rules.targetScore, { "$it" }) { target ->
-                viewModel.updateRules { it.copy(targetScore = target) }
-            }
             Text("Comptage des points", style = MaterialTheme.typography.labelLarge)
             ScoringOption(
                 "Points faits + contrat",

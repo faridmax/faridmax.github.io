@@ -46,7 +46,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.coinche.app.feedback.HapticEffect
 import com.coinche.app.presentation.components.LocalSeatAvatars
 import com.coinche.app.presentation.game.GameScreen
-import com.coinche.app.ui.theme.FeltBrush
+import com.coinche.app.ui.theme.GlassScreenBrush
 import com.coinche.app.ui.theme.Gold
 import com.coinche.app.ui.theme.PanelBg
 
@@ -89,7 +89,7 @@ fun OnlineRoute(viewModel: OnlineViewModel, onExit: () -> Unit) {
                 onResume = viewModel::resume,
                 onBack = onExit,
             )
-            is OnlineScreenState.Connecting -> Box(Modifier.fillMaxSize().background(FeltBrush), contentAlignment = Alignment.Center) {
+            is OnlineScreenState.Connecting -> Box(Modifier.fillMaxSize().background(GlassScreenBrush), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     CircularProgressIndicator(color = Gold)
                     Text("Connexion au salon ${s.code.value}…", color = Color.White)

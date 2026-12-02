@@ -297,7 +297,7 @@ class OnlineViewModel(
         currentRoom = room
         rotation = SeatRotation(mySeat ?: Seat.SOUTH)
         updateAvatars(room)
-        val view = rotation.state(game).let(::withLabels)
+        val view = rotation.state(game).let { withLabels(it, room) }
         // Les événements ne sont joués qu'une fois par version d'état (bulles, sons).
         if (version != lastVersion && lastVersion >= 0) events.map(rotation::event).forEach(::onEvent)
         lastVersion = version
@@ -310,11 +310,14 @@ class OnlineViewModel(
     }
 
     /** Un humain déconnecté (remplacé par un bot) est signalé à côté de son nom. */
-    private fun withLabels(g: GameState): GameState = g.copy(
-        players = g.players.mapValues { (_, p) ->
-            if (p.type == PlayerType.BOT && !p.name.startsWith("Bot")) p.copy(name = "${p.name} (bot)") else p
-        },
-    )
+    private fun withLabels(g: GameState, room: Room): GameState {
+        val humans = room.seats.filterValues { it.isHuman }.keys.map(rotation::toView)
+        return g.copy(
+            players = g.players.mapValues { (seat, p) ->
+                if (p.type == PlayerType.BOT && seat in humans) p.copy(name = "${p.name} (bot)") else p
+            },
+        )
+    }
 
     private fun onEvent(event: GameEvent) {
         when (event) {

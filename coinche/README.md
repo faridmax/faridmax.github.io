@@ -27,12 +27,13 @@ Jeu de **Belote coinchée** (coinche) complet pour Android : vous jouez avec vot
 - **IA** à 3 niveaux (Débutant, Confirmé, Expert) : évaluation des mains, soutien du partenaire, coinche, mémoire des cartes jouées et des coupes, défausses et prises économiques.
 - **Jeu en ligne à 4** : salon avec un code à 6 caractères à partager, choix des places, bots sur les places libres ; un arbitre côté serveur (Firebase + Cloud Functions) distribue, valide chaque coup et remplace par un bot un joueur déconnecté. Messages vocaux de 3 secondes (bouton micro maintenu). Voir [`docs/multijoueur`](docs/multijoueur).
 - **Accueil sur la table** : trois cadres d'entraînement contre l'IA (1000, 2000, 3000 points) et un cadre « En ligne entre amis ».
+- **Bots** aux prénoms arabes ou français tirés au sort à chaque partie.
 - **Profil** : 8 portraits originaux, une étoile au départ puis une toutes les 10 parties gagnées.
 - **Amis** : ajout par code ami (avec acceptation), invitation dans un salon, reçue dans l'appli ouverte.
 - **Jetons fictifs** : 1000 au départ, mise de 1 par partie en ligne ; les gagnants partagent le pot de 4, ou le prennent en entier avec un bot partenaire. Achat : en développement.
 - **Sauvegarde automatique** de la partie en cours, reprise au lancement.
 - **Nouvelle partie** : choix du score à atteindre (1000, 2000 ou 3000) ; les donnes s'enchaînent automatiquement.
-- **Réglages** : nom, niveau, vitesse, score par défaut, mode de comptage, variantes de règles, musique, sons et vibrations.
+- **Réglages** : nom, niveau, vitesse, mode de comptage, variantes de règles, musique, sons et vibrations.
 - **Statistiques** : parties, contrats réussis, coinches, capots, meilleure donne.
 - Musique d'ambiance en boucle (désactivable), effets sonores doux synthétisés, retours haptiques.
 
@@ -83,7 +84,7 @@ coinche/
 Prérequis : JDK 17, Android SDK (plateforme 35, build-tools 35).
 
 ```bash
-./gradlew :domain:test          # 74 tests du moteur, des règles et de l'IA (JVM, sans Android)
+./gradlew :domain:test          # 76 tests du moteur, des règles et de l'IA (JVM, sans Android)
 ./gradlew :app:assembleDebug    # APK de debug : app/build/outputs/apk/debug/
 ./gradlew :app:assembleRelease  # APK optimisé (R8) : app/build/outputs/apk/release/
 ```
@@ -97,7 +98,7 @@ Sous Windows, `installer-sur-telephone.ps1` compile et installe l'application su
 
 ## 🧪 Tests
 
-74 tests JVM dans `domain/src/test` (plus 16 dans `protocol` et 8 dans `referee`) : barème des cartes (162 points dans chaque mode), cartes jouables (fournir, couper, surcouper, sous-couper, partenaire maître, Tout Atout), enchères et coinche, détection et comparaison des annonces, calcul des scores, machine à états, sauvegarde JSON, IA (enchères, jeu, mémoire) et tournois de 300 donnes (l'IA bat nettement le hasard, aucun coup illégal).
+76 tests JVM dans `domain/src/test` (plus 16 dans `protocol` et 8 dans `referee`) : barème des cartes (162 points dans chaque mode), cartes jouables (fournir, couper, surcouper, sous-couper, partenaire maître, Tout Atout), enchères et coinche, détection et comparaison des annonces, calcul des scores, machine à états, sauvegarde JSON, IA (enchères, jeu, mémoire) et tournois de 300 donnes (l'IA bat nettement le hasard, aucun coup illégal).
 
 ## 🎴 Crédits
 
