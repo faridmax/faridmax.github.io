@@ -56,6 +56,7 @@ import com.coinche.app.presentation.components.OpponentBacks
 import com.coinche.app.presentation.components.PlayerSeatView
 import com.coinche.app.presentation.components.RoundResultDialog
 import com.coinche.app.presentation.components.ScorePanel
+import com.coinche.app.presentation.components.TableSettings
 import com.coinche.app.presentation.components.TrickArea
 import com.coinche.app.ui.theme.FeltBrush
 import com.coinche.app.ui.theme.PanelBg
@@ -85,21 +86,25 @@ fun GameRoute(viewModel: GameViewModel, onMenu: () -> Unit) {
     }
     BackHandler(onBack = onMenu)
 
-    GameScreen(
-        state = state,
-        bubbles = bubbles,
-        shownCards = shownCards,
-        onDeclare = viewModel::onDeclare,
-        snackbar = snackbar,
-        trickDisplayMs = timing.trickDisplayMs,
-        dealAnimationMs = timing.dealAnimationMs,
-        onCardClick = viewModel::onCardClick,
-        onBid = viewModel::onBid,
-        onNextRound = viewModel::onNextRound,
-        onNewGame = { viewModel.startNewGame() },
-        onQuit = onMenu,
-        onMenu = onMenu,
-    )
+    Box(Modifier.fillMaxSize()) {
+        GameScreen(
+            state = state,
+            bubbles = bubbles,
+            shownCards = shownCards,
+            onDeclare = viewModel::onDeclare,
+            snackbar = snackbar,
+            trickDisplayMs = timing.trickDisplayMs,
+            dealAnimationMs = timing.dealAnimationMs,
+            onCardClick = viewModel::onCardClick,
+            onBid = viewModel::onBid,
+            onNextRound = viewModel::onNextRound,
+            onNewGame = { viewModel.startNewGame() },
+            onQuit = onMenu,
+            onMenu = onMenu,
+        )
+        // Même coin que « Réglages » sur l'accueil.
+        TableSettings(Modifier.align(Alignment.BottomEnd).windowInsetsPadding(WindowInsets.displayCutout).padding(end = 14.dp, bottom = 10.dp))
+    }
 }
 
 /** Durée de « Je commence » après la distribution, si le joueur réfléchit. */

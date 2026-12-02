@@ -33,7 +33,7 @@ Jeu de **Belote coinchée** (coinche) complet pour Android : vous jouez avec vot
 - **Jetons fictifs** : 1000 au départ, mise de 1 par partie en ligne ; les gagnants partagent le pot de 4, ou le prennent en entier avec un bot partenaire. Achat : en développement.
 - **Sauvegarde automatique** de la partie en cours, reprise au lancement.
 - **Nouvelle partie** : choix du score à atteindre (1000, 2000 ou 3000) ; les donnes s'enchaînent automatiquement.
-- **Réglages** : nom, niveau, vitesse, mode de comptage, variantes de règles, musique, sons et vibrations.
+- **Réglages** : nom, niveau, vitesse, mode de comptage, variantes de règles, musique, sons et vibrations (ces trois derniers aussi depuis la table, bouton en bas à droite).
 - **Statistiques** : parties, contrats réussis, coinches, capots, meilleure donne.
 - Musique d'ambiance en boucle (désactivable), effets sonores doux synthétisés, retours haptiques.
 

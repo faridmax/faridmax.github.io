@@ -1,5 +1,10 @@
 package com.coinche.app.presentation.online
 
+import com.coinche.app.presentation.components.TableSettings
+import com.coinche.app.presentation.components.TableSettingsSize
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.WindowInsets
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.BackHandler
@@ -124,10 +129,15 @@ fun OnlineRoute(viewModel: OnlineViewModel, onExit: () -> Unit) {
                     recording = recording,
                     onStart = viewModel::startVoice,
                     onStop = viewModel::stopVoice,
-                    modifier = Modifier.align(Alignment.BottomEnd).padding(end = 14.dp, bottom = 44.dp),
+                    // Au-dessus du bouton Réglages, dont le menu déroulé passe devant.
+                    modifier = Modifier.align(Alignment.BottomEnd).windowInsetsPadding(WindowInsets.displayCutout)
+                        .padding(end = 9.dp, bottom = 12.dp + TableSettingsSize),
                 )
+                TableSettings(Modifier.align(Alignment.BottomEnd).windowInsetsPadding(WindowInsets.displayCutout).padding(end = 14.dp, bottom = 10.dp))
                 Surface(
-                    modifier = Modifier.align(Alignment.BottomEnd).padding(10.dp),
+                    // À droite du bouton Menu.
+                    modifier = Modifier.align(Alignment.TopStart).windowInsetsPadding(WindowInsets.displayCutout)
+                        .padding(start = 200.dp, top = 8.dp),
                     shape = RoundedCornerShape(50),
                     color = PanelBg,
                     contentColor = Color.White,
