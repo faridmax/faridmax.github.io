@@ -41,6 +41,7 @@ class DataStoreSettingsRepository(
         val SOUND = booleanPreferencesKey("sound_enabled")
         val MUSIC = booleanPreferencesKey("music_enabled")
         val HAPTICS = booleanPreferencesKey("haptics_enabled")
+        val AVATAR = intPreferencesKey("avatar")
     }
 
     private fun Preferences.toSettings(): GameSettings {
@@ -62,6 +63,7 @@ class DataStoreSettingsRepository(
             soundEnabled = this[Keys.SOUND] ?: defaults.soundEnabled,
             musicEnabled = this[Keys.MUSIC] ?: defaults.musicEnabled,
             hapticsEnabled = this[Keys.HAPTICS] ?: defaults.hapticsEnabled,
+            avatar = this[Keys.AVATAR] ?: defaults.avatar,
         )
     }
 
@@ -79,6 +81,7 @@ class DataStoreSettingsRepository(
         this[Keys.SOUND] = s.soundEnabled
         this[Keys.MUSIC] = s.musicEnabled
         this[Keys.HAPTICS] = s.hapticsEnabled
+        this[Keys.AVATAR] = s.avatar
     }
 
     companion object {

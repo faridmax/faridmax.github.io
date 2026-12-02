@@ -102,6 +102,21 @@ class RefereeTest {
     }
 
     @Test
+    fun `jetons - mise au lancement, refus sans jeton`() {
+        store.tokens["uidA"] = 50
+        store.tokens["uidB"] = 0
+        start()
+        assertEquals(RoomStatus.LOBBY.name, store.meta?.status)
+        assertEquals(50, store.tokens["uidA"])
+
+        store.tokens["uidB"] = 1
+        start()
+        assertEquals(RoomStatus.PLAYING.name, store.meta?.status)
+        assertEquals(4, store.meta?.pot)
+        assertEquals(mapOf("uidA" to 49, "uidB" to 0), store.tokens.toMap())
+    }
+
+    @Test
     fun `lancement par un autre que l'hote - ignore`() {
         submit(DbPaths.START_ACTION_KEY, RoomMapper.startAction(julie, fillWithBots = true, now))
         assertEquals(RoomStatus.LOBBY.name, store.meta?.status)
@@ -154,6 +169,9 @@ class RefereeTest {
         assertNotNull(public.gameWinner)
         assertTrue(public.history.isNotEmpty())
         assertTrue(public.scores.ns >= 500 || public.scores.ew >= 500)
+        // Farid et Julie (partenaires) : mise de 1, puis 2 jetons chacun en cas de victoire.
+        val expected = if (public.gameWinner == "NORTH_SOUTH") 1001 else 999
+        assertEquals(mapOf("uidA" to expected, "uidB" to expected), store.tokens.toMap())
     }
 
     @Test

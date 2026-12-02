@@ -32,15 +32,20 @@ class FirebaseRefereeStore(private val db: FirebaseDatabase) : RefereeStore {
         val room = read(db.getReference(DbPaths.room(code)))
         val hands = read(db.getReference(DbPaths.hands(code)))
         val presence = read(db.getReference(DbPaths.presence(code)))
+        val seats = room.child("seats").mapChildren(SeatDto::class.java)
+        val tokens = seats.values.mapNotNull { it.uid }.mapNotNull { uid ->
+            (read(db.getReference(DbPaths.tokens(uid))).value as? Number)?.let { uid to it.toInt() }
+        }.toMap()
         return RoomSnapshot(
             code = code,
             meta = room.child("meta").takeIf { it.exists() }?.getValue(MetaDto::class.java),
-            seats = room.child("seats").mapChildren(SeatDto::class.java),
+            seats = seats,
             members = room.child("members").mapChildren(MemberDto::class.java),
             public = room.child("public").takeIf { it.exists() }?.getValue(PublicStateDto::class.java),
             hands = hands.mapChildren(HandDto::class.java),
             presence = presence.mapChildren(PresenceDto::class.java),
             actions = room.child("actions").mapChildren(ActionDto::class.java),
+            tokens = tokens,
         )
     }
 

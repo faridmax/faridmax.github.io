@@ -8,7 +8,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 
-/** Écran secondaire (Réglages, Statistiques, Règles) avec une barre « ← Menu ». */
+/** Écran secondaire (Réglages, Statistiques, Règles) avec une barre « ← Retour ». */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ScreenScaffold(
@@ -20,7 +20,7 @@ fun ScreenScaffold(
         topBar = {
             TopAppBar(
                 title = { Text(title) },
-                navigationIcon = { TextButton(onClick = onBack) { Text("← Menu") } },
+                navigationIcon = { TextButton(onClick = onBack) { Text("← Retour") } },
             )
         },
         content = content,

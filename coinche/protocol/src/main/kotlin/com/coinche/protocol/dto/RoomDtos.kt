@@ -13,6 +13,8 @@ data class MetaDto(
     var status: String = "LOBBY",
     var createdAt: Long = 0,
     var rules: RulesDto = RulesDto(),
+    /** Pot de jetons, posé par l'arbitre au lancement (0 : partie sans mise). */
+    var pot: Int = 0,
 )
 
 /** Variantes de règles (miroir de GameRules). */

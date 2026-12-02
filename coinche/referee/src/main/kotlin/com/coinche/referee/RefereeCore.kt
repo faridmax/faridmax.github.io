@@ -13,8 +13,10 @@ import com.coinche.domain.model.GameState
 import com.coinche.domain.model.Player
 import com.coinche.domain.model.PlayerType
 import com.coinche.domain.model.Seat
+import com.coinche.domain.model.Team
 import com.coinche.domain.multiplayer.RoomCode
 import com.coinche.domain.multiplayer.RoomStatus
+import com.coinche.domain.multiplayer.TokenRules
 import com.coinche.protocol.DbPaths
 import com.coinche.protocol.dto.ActionDto
 import com.coinche.protocol.dto.PublicStateDto
@@ -61,6 +63,11 @@ class RefereeCore(
             return dropped(consumed, "pas assez de joueurs assis")
         }
 
+        val uids = humans.values.mapNotNull { it.uid }.distinct()
+        if (uids.any { (snap.tokens[it] ?: TokenRules.INITIAL) < TokenRules.STAKE }) {
+            return dropped(consumed, "jetons insuffisants")
+        }
+
         // Sièges définitifs : humains assis + bots sur les places vides.
         val seats = Seat.entries.associate { seat ->
             seat.name to (
@@ -77,9 +84,13 @@ class RefereeCore(
             ?: return dropped(consumed, "distribution impossible")
 
         val updates = consumed +
-            mapOf(DbPaths.meta(snap.code) + "/status" to RoomStatus.PLAYING.name) +
+            mapOf<String, Any?>(
+                DbPaths.meta(snap.code) + "/status" to RoomStatus.PLAYING.name,
+                DbPaths.meta(snap.code) + "/pot" to TokenRules.POT,
+            ) +
+            uids.associate { tokenUpdate(snap, it, -TokenRules.STAKE) } +
             seats.mapKeys { (name, _) -> DbPaths.seats(snap.code) + "/$name" } +
-            stateUpdates(snap.code, dealt.state, dealt.events, version = 1, now = now, previous = null)
+            stateUpdates(snap, dealt.state, dealt.events, version = 1, now = now, previous = null)
         return RefereeOutcome(updates, summary = "partie lancée (${humans.size} humain(s))")
     }
 
@@ -109,7 +120,7 @@ class RefereeCore(
                     // Le joueur agit : s'il était remplacé par un bot (déconnexion), il reprend sa place.
                     (if (seatDto.botControlled) seatBack(snap.code, seat) else emptyMap()) +
                     mapOf(DbPaths.rejection(snap.code, seat) to null) +
-                    stateUpdates(snap.code, r.state, r.events, public.stateVersion + 1, now, public)
+                    stateUpdates(snap, r.state, r.events, public.stateVersion + 1, now, public)
                 RefereeOutcome(updates, summary = "${seat.label} : ${describe(gameAction)}")
             }
         }
@@ -149,7 +160,7 @@ class RefereeCore(
 
         if (notBefore > now) return RefereeOutcome(emptyMap(), notBefore, "attente")
         val r = reduce(state, action) ?: return null
-        val updates = stateUpdates(snap.code, r.state, r.events, public.stateVersion + 1, now, public)
+        val updates = stateUpdates(snap, r.state, r.events, public.stateVersion + 1, now, public)
         return RefereeOutcome(updates, summary = "auto : ${describe(action)}")
     }
 
@@ -180,25 +191,41 @@ class RefereeCore(
 
     /** Nouvel état : nœud public (version +1), les 4 mains privées, statut du salon en fin de partie. */
     private fun stateUpdates(
-        code: RoomCode,
+        snap: RoomSnapshot,
         state: GameState,
         events: List<GameEvent>,
         version: Long,
         now: Long,
         previous: PublicStateDto?,
     ): Map<String, Any?> {
+        val code = snap.code
         val public = GameStateMapper.toPublic(state, version, updatedAt = now, events = events)
         val turnChanged = previous == null || previous.currentSeat != public.currentSeat || previous.phase != public.phase
         public.turnStartedAt = if (turnChanged) now else previous!!.turnStartedAt
 
         val hands = GameStateMapper.toHands(state).mapKeys { (seat, _) -> DbPaths.hands(code) + "/$seat" }
-        val status = if (state.phase is GamePhase.GameOver) {
-            mapOf(DbPaths.meta(code) + "/status" to RoomStatus.FINISHED.name)
+        val phase = state.phase
+        val status: Map<String, Any?> = if (phase is GamePhase.GameOver) {
+            // Gains écrits avec le statut FINISHED, dans la même mise à jour atomique : versés une seule fois.
+            mapOf<String, Any?>(DbPaths.meta(code) + "/status" to RoomStatus.FINISHED.name) + payouts(snap, phase.winner)
         } else {
             emptyMap()
         }
         return mapOf(DbPaths.public(code) to public) + hands + status
     }
+
+    private fun payouts(snap: RoomSnapshot, winner: Team): Map<String, Any?> {
+        val pot = snap.meta?.pot ?: 0
+        if (pot <= 0) return emptyMap()
+        val humans = snap.seats.filterValues { it.uid != null }.mapKeys { (name, _) -> Seat.valueOf(name) }
+        return TokenRules.payouts(humans.keys, winner, pot).entries.associate { (seat, gain) ->
+            tokenUpdate(snap, humans.getValue(seat).uid!!, gain)
+        }
+    }
+
+    /** Nouveau solde, calculé sur l'instantané lu juste avant, écrit avec le reste (atomique). */
+    private fun tokenUpdate(snap: RoomSnapshot, uid: String, delta: Int): Pair<String, Any?> =
+        DbPaths.tokens(uid) to (snap.tokens[uid] ?: TokenRules.INITIAL) + delta
 
     private fun seatBack(code: RoomCode, seat: Seat) = mapOf<String, Any?>(
         DbPaths.seat(code, seat) + "/botControlled" to false,

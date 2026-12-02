@@ -31,6 +31,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.coinche.app.feedback.HapticEffect
+import com.coinche.app.presentation.components.LocalSeatAvatars
 import com.coinche.app.presentation.game.GameScreen
 import com.coinche.app.ui.theme.FeltBrush
 import com.coinche.app.ui.theme.Gold
@@ -58,6 +60,8 @@ fun OnlineRoute(viewModel: OnlineViewModel, onExit: () -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val bubbles by viewModel.bubbles.collectAsStateWithLifecycle()
     val shownCards by viewModel.shownCards.collectAsStateWithLifecycle()
+    val friends by viewModel.friends.collectAsStateWithLifecycle()
+    val avatars by viewModel.avatars.collectAsStateWithLifecycle()
     val recording by viewModel.recording.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     var confirmLeave by remember { mutableStateOf(false) }
@@ -80,7 +84,7 @@ fun OnlineRoute(viewModel: OnlineViewModel, onExit: () -> Unit) {
         when (val s = state) {
             is OnlineScreenState.Home -> OnlineHomeScreen(
                 state = s,
-                onCreate = viewModel::createRoom,
+                onCreate = { viewModel.createRoom(it) },
                 onJoin = viewModel::joinRoom,
                 onResume = viewModel::resume,
                 onBack = onExit,
@@ -96,9 +100,11 @@ fun OnlineRoute(viewModel: OnlineViewModel, onExit: () -> Unit) {
                 onSelectSeat = viewModel::selectSeat,
                 onStart = viewModel::startGame,
                 onLeave = viewModel::leave,
+                friends = friends,
+                onInviteFriend = viewModel::inviteFriend,
             )
             is OnlineScreenState.Game -> {
-                GameScreen(
+                CompositionLocalProvider(LocalSeatAvatars provides avatars) { GameScreen(
                     state = s.ui,
                     bubbles = bubbles,
                     shownCards = shownCards,
@@ -112,7 +118,7 @@ fun OnlineRoute(viewModel: OnlineViewModel, onExit: () -> Unit) {
                     onNextRound = {},
                     onNewGame = viewModel::leave,
                     onMenu = { confirmLeave = true },
-                )
+                ) }
                 VoiceButton(
                     recording = recording,
                     onStart = viewModel::startVoice,

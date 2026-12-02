@@ -54,7 +54,11 @@ import com.coinche.app.ui.theme.PanelBg
 import com.coinche.app.ui.theme.PanelBorder
 import com.coinche.domain.model.Seat
 import com.coinche.domain.model.Team
+import com.coinche.domain.multiplayer.PlayerProfile
 import com.coinche.domain.multiplayer.RoomState
+import com.coinche.app.presentation.friends.PlayerRow
+import androidx.compose.material3.AlertDialog
+import androidx.compose.runtime.remember
 
 private val NsColor = Color(0xFF4F8FD9)
 private val EwColor = Color(0xFFF0A04B)
@@ -70,6 +74,8 @@ fun LobbyScreen(
     onSelectSeat: (Seat?) -> Unit,
     onStart: (fillWithBots: Boolean) -> Unit,
     onLeave: () -> Unit,
+    friends: List<PlayerProfile>,
+    onInviteFriend: (PlayerProfile) -> Unit,
 ) {
     val room = lobby.room
     var fillWithBots by rememberSaveable { mutableStateOf(true) }
@@ -94,8 +100,34 @@ fun LobbyScreen(
                     context.startActivity(Intent.createChooser(send, "Inviter des amis"))
                 },
                 border = BorderStroke(1.dp, Gold),
-                modifier = Modifier.fillMaxWidth(),
+                contentPadding = SlotButtonPadding,
+                modifier = Modifier.fillMaxWidth().height(34.dp),
             ) { Text("Partager le code", color = Gold) }
+            var choosingFriend by remember { mutableStateOf(false) }
+            OutlinedButton(
+                onClick = { choosingFriend = true },
+                border = BorderStroke(1.dp, Gold),
+                contentPadding = SlotButtonPadding,
+                modifier = Modifier.fillMaxWidth().height(34.dp),
+            ) { Text("Inviter un ami", color = Gold) }
+            if (choosingFriend) {
+                AlertDialog(
+                    onDismissRequest = { choosingFriend = false },
+                    title = { Text("Inviter un ami") },
+                    text = {
+                        Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            if (friends.isEmpty()) Text("Ajoutez d'abord des amis depuis l'accueil, ou partagez le code du salon.")
+                            friends.forEach { f ->
+                                val here = room.members.any { it.playerId == f.id }
+                                PlayerRow(f) {
+                                    Button(onClick = { onInviteFriend(f) }, enabled = !here) { Text(if (here) "Présent" else "Inviter") }
+                                }
+                            }
+                        }
+                    },
+                    confirmButton = { TextButton(onClick = { choosingFriend = false }) { Text("Fermer") } },
+                )
+            }
             Spacer(Modifier.height(6.dp))
             Text("Joueurs (${room.members.size})", color = Color(0xFFCFE6E2), fontSize = 12.sp)
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -145,6 +177,7 @@ fun LobbyScreen(
 
         // ---------------------------------------------------------------- Lancement
         Panel(Modifier.width(190.dp).fillMaxHeight()) {
+            Text("Mise : 1 jeton · Pot : 4 jetons", color = Color(0xFFCFE6E2), fontSize = 12.sp)
             if (lobby.isHost) {
                 Text("Vous êtes l'hôte", color = Gold, fontWeight = FontWeight.Bold)
                 Row(verticalAlignment = Alignment.CenterVertically) {

@@ -11,7 +11,10 @@ import com.coinche.app.presentation.game.GameViewModel
 import com.coinche.app.presentation.online.OnlineViewModel
 import com.coinche.app.presentation.settings.SettingsViewModel
 import com.coinche.domain.multiplayer.MultiplayerRepository
+import com.coinche.domain.multiplayer.SocialRepository
 import com.coinche.network.FirebaseMultiplayerRepository
+import com.coinche.network.FirebaseSocialRepository
+import com.coinche.app.presentation.menu.HomeViewModel
 import com.coinche.app.presentation.stats.StatsViewModel
 import com.coinche.data.DataStoreSettingsRepository
 import com.coinche.data.DataStoreStatsRepository
@@ -46,14 +49,16 @@ val appModule = module {
     single<GameEngineFactory> { GameEngineFactory { scope -> GameEngine(scope, CoincheBot.table(), Dealer()) } }
     viewModel { GameViewModel(get(), get(), get(), get(), get()) }
     viewModel { SettingsViewModel(get()) }
-    viewModel { StatsViewModel(get()) }
+    viewModel { StatsViewModel(get(), get()) }
+    viewModel { HomeViewModel(get(), get(), get()) }
 }
 
 val onlineModule = module {
     // Firebase est initialisé paresseusement : sans google-services.json, l'appli démarre quand même
     // et le mode en ligne affiche simplement « indisponible ».
     single<MultiplayerRepository> { FirebaseMultiplayerRepository() }
+    single<SocialRepository> { FirebaseSocialRepository(get()) }
     factory<VoiceRecorder> { AndroidVoiceRecorder(androidContext()) }
     factory<VoicePlayer> { AndroidVoicePlayer(androidContext()) }
-    viewModel { OnlineViewModel(get(), get(), get(), get(), get(), get()) }
+    viewModel { OnlineViewModel(get(), get(), get(), get(), get(), get(), get(), get()) }
 }

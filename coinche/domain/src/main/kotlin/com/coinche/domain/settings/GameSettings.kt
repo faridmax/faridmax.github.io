@@ -32,6 +32,8 @@ data class GameSettings(
     val soundEnabled: Boolean = true,
     val musicEnabled: Boolean = true,
     val hapticsEnabled: Boolean = true,
+    /** Numéro du portrait choisi (dessiné par l'appli). */
+    val avatar: Int = 0,
 ) {
     companion object {
         const val DEFAULT_NAME = "Vous"

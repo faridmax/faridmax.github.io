@@ -14,14 +14,22 @@ import com.coinche.app.presentation.game.toUiState
 import com.coinche.domain.engine.GameEvent
 import com.coinche.domain.model.BidAction
 import com.coinche.domain.model.Card
+import com.coinche.domain.model.GamePhase
 import com.coinche.domain.model.GameState
 import com.coinche.domain.model.PlayerType
 import com.coinche.domain.model.Seat
 import com.coinche.domain.multiplayer.MultiplayerError
 import com.coinche.domain.multiplayer.MultiplayerRepository
+import com.coinche.domain.multiplayer.PlayerId
+import com.coinche.domain.multiplayer.PlayerProfile
 import com.coinche.domain.multiplayer.Room
 import com.coinche.domain.multiplayer.RoomCode
 import com.coinche.domain.multiplayer.RoomState
+import com.coinche.domain.multiplayer.SocialRepository
+import com.coinche.domain.multiplayer.TokenRules
+import com.coinche.domain.repository.StatsRepository
+import com.coinche.app.presentation.components.Avatars
+import kotlinx.coroutines.withTimeoutOrNull
 import com.coinche.domain.repository.SettingsRepository
 import com.coinche.domain.settings.GameSettings
 import com.coinche.protocol.mapper.SeatRotation
@@ -65,7 +73,20 @@ class OnlineViewModel(
     private val voiceRecorder: VoiceRecorder,
     private val voicePlayer: VoicePlayer,
     private val music: MusicPlayer,
+    private val social: SocialRepository,
+    private val statsRepository: StatsRepository,
 ) : ViewModel() {
+
+    val friends: StateFlow<List<PlayerProfile>> =
+        social.observeFriends().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** Portraits autour de la table, vus par le joueur local. */
+    private val _avatars = MutableStateFlow<Map<Seat, Int>>(emptyMap())
+    val avatars: StateFlow<Map<Seat, Int>> = _avatars.asStateFlow()
+    private var avatarPlayers: Map<Seat, PlayerId?>? = null
+
+    /** Partie suivie en direct : sa fin doit être comptée (une seule fois) dans les statistiques. */
+    private var gameToCount = false
 
     private val _state = MutableStateFlow<OnlineScreenState>(OnlineScreenState.Home())
     val state: StateFlow<OnlineScreenState> = _state.asStateFlow()
@@ -111,9 +132,21 @@ class OnlineViewModel(
     // ==================================================================================== Salon
 
     /** Crée un salon ; [targetScore] est choisi juste avant (et mémorisé dans les réglages). */
-    fun createRoom(targetScore: Int) = homeAction { name ->
+    fun createRoom(targetScore: Int, friend: PlayerProfile? = null) = homeAction { name ->
         settingsRepository.update { it.copy(rules = it.rules.copy(targetScore = targetScore)) }
-        repository.createRoom(name, settings.value.rules.copy(targetScore = targetScore)).map { it }
+        repository.createRoom(name, settings.value.rules.copy(targetScore = targetScore))
+            .onSuccess { room -> friend?.let { sendInvite(it, room) } }
+    }
+
+    fun inviteFriend(friend: PlayerProfile) {
+        val room = code ?: return
+        viewModelScope.launch { sendInvite(friend, room) }
+    }
+
+    private suspend fun sendInvite(friend: PlayerProfile, room: RoomCode) {
+        social.invite(friend.id, room, settingsRepository.settings.first().playerName)
+            .onSuccess { _messages.tryEmit("Invitation envoyée à ${friend.name}") }
+            .onFailure(::report)
     }
 
     fun joinRoom(input: String) {
@@ -135,7 +168,10 @@ class OnlineViewModel(
         _state.update { (it as? OnlineScreenState.Home)?.copy(busy = true) ?: it }
         viewModelScope.launch {
             val name = settingsRepository.settings.first().playerName
-            block(name)
+            // L'arbitre refuserait de lancer la partie : on prévient tout de suite.
+            val tokens = withTimeoutOrNull(3_000) { social.observeTokens().first { it != null } }
+            val allowed = tokens == null || tokens >= TokenRules.STAKE
+            (if (allowed) block(name) else Result.failure(MultiplayerError.Rejected("Il vous faut au moins 1 jeton pour jouer en ligne")))
                 .onSuccess { enterRoom(it) }
                 .onFailure {
                     report(it)
@@ -182,6 +218,9 @@ class OnlineViewModel(
         code = target
         lastVersion = -1
         lastRejectionVersion = -1
+        gameToCount = false
+        avatarPlayers = null
+        _avatars.value = emptyMap()
         _state.value = OnlineScreenState.Connecting(target)
         observeJob = viewModelScope.launch {
             repository.observeRoomState(target).collect { onRoomState(target, it) }
@@ -197,6 +236,7 @@ class OnlineViewModel(
             RoomState.Connecting -> _state.value = OnlineScreenState.Connecting(target)
             is RoomState.Lobby -> _state.value = OnlineScreenState.Lobby(room)
             is RoomState.InGame -> {
+                gameToCount = room.mySeat != null
                 showGame(target, room.room, room.mySeat, room.game, room.stateVersion, room.lastEvents)
                 val rejection = room.rejection
                 if (rejection != null && room.stateVersion != lastRejectionVersion) {
@@ -209,6 +249,7 @@ class OnlineViewModel(
             is RoomState.Finished -> {
                 val mySeat = repository.currentPlayer?.let { room.room.seatOf(it) }
                 showGame(target, room.room, mySeat, room.game, lastVersion, emptyList())
+                if (gameToCount && mySeat != null) onGameFinished(room.room, mySeat, room.game)
             }
             is RoomState.Closed -> {
                 report(room.reason)
@@ -218,6 +259,30 @@ class OnlineViewModel(
                 _state.value = OnlineScreenState.Home()
                 openHome()
             }
+        }
+    }
+
+    private fun onGameFinished(room: Room, mySeat: Seat, game: GameState) {
+        val winner = (game.phase as? GamePhase.GameOver)?.winner ?: return
+        gameToCount = false
+        val won = winner == mySeat.team
+        viewModelScope.launch { statsRepository.update { it.withGame(won) } }
+        val humans = room.seats.filterValues { it.isHuman }.keys
+        val gain = TokenRules.payouts(humans, winner)[mySeat] ?: 0
+        _messages.tryEmit(if (won) "Vous gagnez $gain jetons !" else "Partie perdue : votre mise de 1 jeton est perdue.")
+    }
+
+    /** Recharge les portraits quand les occupants changent ; un bot permanent a un portrait de robot. */
+    private fun updateAvatars(room: Room) {
+        val players = Seat.entries.associate { rotation.toView(it) to room.seats[it]?.playerId }
+        if (players == avatarPlayers) return
+        avatarPlayers = players
+        viewModelScope.launch {
+            val loaded = players.mapNotNull { (seat, id) ->
+                val avatar = if (id == null) Avatars.ROBOT else social.profile(id)?.avatar
+                avatar?.let { seat to it }
+            }.toMap()
+            if (players == avatarPlayers) _avatars.value = loaded
         }
     }
 
@@ -231,6 +296,7 @@ class OnlineViewModel(
     ) {
         currentRoom = room
         rotation = SeatRotation(mySeat ?: Seat.SOUTH)
+        updateAvatars(room)
         val view = rotation.state(game).let(::withLabels)
         // Les événements ne sont joués qu'une fois par version d'état (bulles, sons).
         if (version != lastVersion && lastVersion >= 0) events.map(rotation::event).forEach(::onEvent)

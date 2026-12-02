@@ -1,5 +1,17 @@
 package com.coinche.app.presentation.stats
 
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import com.coinche.app.presentation.components.AvatarImage
+import com.coinche.app.presentation.components.Avatars
+import com.coinche.app.presentation.menu.starsLabel
+import com.coinche.app.ui.theme.Gold
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -33,13 +45,36 @@ fun StatsScreen(
     viewModel: StatsViewModel = koinViewModel(),
 ) {
     val s by viewModel.stats.collectAsStateWithLifecycle()
+    val settings by viewModel.settings.collectAsStateWithLifecycle()
     var confirmReset by remember { mutableStateOf(false) }
 
-    ScreenScaffold(title = "Statistiques", onBack = onBack) { padding ->
+    ScreenScaffold(title = "Profil et statistiques", onBack = onBack) { padding ->
         Column(
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                AvatarImage(settings.avatar, Modifier.size(84.dp).border(3.dp, Gold, CircleShape).padding(2.dp))
+                Column {
+                    Text(settings.playerName, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    Text(starsLabel(s.stars), color = Gold, style = MaterialTheme.typography.titleLarge)
+                    Text("Prochaine étoile dans ${s.winsToNextStar} victoire(s)", style = MaterialTheme.typography.bodySmall)
+                }
+            }
+            Text("Votre portrait", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                repeat(Avatars.count) { id ->
+                    val selected = id == settings.avatar
+                    AvatarImage(
+                        id,
+                        Modifier.size(72.dp)
+                            .border(if (selected) 4.dp else 1.dp, if (selected) Gold else Color.White.copy(alpha = 0.4f), CircleShape)
+                            .padding(3.dp)
+                            .clip(CircleShape)
+                            .clickable { viewModel.setAvatar(id) },
+                    )
+                }
+            }
             StatCard(
                 "Parties",
                 "Jouées" to "${s.gamesPlayed}",
@@ -76,7 +111,7 @@ fun StatsScreen(
         AlertDialog(
             onDismissRequest = { confirmReset = false },
             title = { Text("Réinitialiser ?") },
-            text = { Text("Toutes vos statistiques seront effacées définitivement.") },
+            text = { Text("Vos statistiques et vos étoiles gagnées seront effacées définitivement. Vos jetons sont conservés.") },
             confirmButton = {
                 TextButton(onClick = { viewModel.reset(); confirmReset = false }) { Text("Effacer") }
             },

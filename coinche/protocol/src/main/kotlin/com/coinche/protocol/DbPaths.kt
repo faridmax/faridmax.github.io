@@ -38,5 +38,14 @@ object DbPaths {
     fun voice(code: RoomCode) = "voice/${code.value}"
     fun voice(code: RoomCode, player: PlayerId) = "${voice(code)}/${player.value}"
 
+    /** Jetons d'un joueur : création à 1000 par le client, puis écrit par l'arbitre seulement. */
+    fun tokens(uid: String) = "wallets/$uid/tokens"
+
+    fun profile(uid: String) = "profiles/$uid"
+    fun friendCode(code: String) = "friendCodes/$code"
+    fun friends(uid: String) = "friends/$uid"
+    fun friendRequests(uid: String) = "friendRequests/$uid"
+    fun invites(uid: String) = "invites/$uid"
+
     fun userRoom(player: PlayerId) = "userRooms/${player.value}"
 }

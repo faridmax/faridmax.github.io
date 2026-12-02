@@ -24,6 +24,10 @@ data class PlayerStats(
     val totalPointsScored: Int = 0,
     val bestRoundScore: Int = 0,
 ) {
+    /** Étoiles de mérite : une au départ, puis une toutes les [WINS_PER_STAR] parties gagnées. */
+    val stars: Int get() = 1 + gamesWon / WINS_PER_STAR
+    val winsToNextStar: Int get() = WINS_PER_STAR - gamesWon % WINS_PER_STAR
+
     val winRate: Double get() = ratio(gamesWon, gamesPlayed)
     val myContractRate: Double get() = ratio(myContractsMade, myContracts)
     val teamContractRate: Double get() = ratio(teamContractsMade, teamContracts)
@@ -54,4 +58,8 @@ data class PlayerStats(
     )
 
     private fun ratio(part: Int, total: Int): Double = if (total == 0) 0.0 else part.toDouble() / total
+
+    companion object {
+        const val WINS_PER_STAR = 10
+    }
 }

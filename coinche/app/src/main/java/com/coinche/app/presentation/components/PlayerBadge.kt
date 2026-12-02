@@ -50,7 +50,7 @@ import com.coinche.domain.model.Card
 import com.coinche.domain.model.Contract
 import com.coinche.domain.model.Seat
 
-/** Couleurs d'avatar par place (pas d'images : initiale sur fond coloré). */
+/** Couleurs d'avatar par place (initiale sur fond coloré quand aucun portrait n'est connu). */
 private fun avatarColors(seat: Seat): List<Color> = when (seat) {
     Seat.SOUTH -> listOf(Color(0xFF4F8FD9), Color(0xFF2A5C9E))
     Seat.NORTH -> listOf(Color(0xFF5CC3A0), Color(0xFF2E8064))
@@ -113,10 +113,15 @@ private fun Avatar(seat: SeatUi, size: Dp) {
                 .border(if (seat.isActive) 3.dp else 2.dp, if (seat.isActive) Gold else Color.White, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            Text(
-                seat.name.firstOrNull()?.uppercase() ?: "?",
-                color = Color.White, fontWeight = FontWeight.Bold, fontSize = (size.value * 0.45f).sp,
-            )
+            val portrait = LocalSeatAvatars.current[seat.seat]
+            if (portrait != null) {
+                AvatarImage(portrait, Modifier.size(size - 4.dp))
+            } else {
+                Text(
+                    seat.name.firstOrNull()?.uppercase() ?: "?",
+                    color = Color.White, fontWeight = FontWeight.Bold, fontSize = (size.value * 0.45f).sp,
+                )
+            }
         }
         if (seat.isDealer) {
             Box(

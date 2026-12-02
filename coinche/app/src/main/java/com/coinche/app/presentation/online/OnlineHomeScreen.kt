@@ -86,7 +86,7 @@ fun OnlineHomeScreen(
             horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            HomeCard("Créer une partie", "Vous obtenez un code à 6 caractères à partager avec vos amis.") {
+            HomeCard("Créer une partie", "Un code à partager avec vos amis. Mise : 1 jeton par partie.") {
                 Button(
                     onClick = { choosingTarget = true }, enabled = !state.busy,
                     colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Ink),

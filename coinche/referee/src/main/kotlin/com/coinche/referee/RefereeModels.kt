@@ -19,6 +19,8 @@ data class RoomSnapshot(
     val hands: Map<String, HandDto> = emptyMap(),
     val presence: Map<String, PresenceDto> = emptyMap(),
     val actions: Map<String, ActionDto> = emptyMap(),
+    /** Jetons des joueurs assis (uid → solde) ; absent = porte-jetons pas encore créé. */
+    val tokens: Map<String, Int> = emptyMap(),
 )
 
 /**

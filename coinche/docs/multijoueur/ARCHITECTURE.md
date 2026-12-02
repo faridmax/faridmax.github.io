@@ -181,6 +181,14 @@ envoi, donc rien ne s'accumule et Firebase Storage n'est pas nécessaire. Les r�
 écriture sur son propre `uid`, `sentAt === now`, audio ≤ 22 000 caractères et au moins 2,5 s entre deux messages.
 Chaque client écoute `voice/{code}` et ne joue que les messages des autres, envoyés après son arrivée.
 
+## 6 ter. Profils, jetons et amis
+
+- `wallets/{uid}/tokens` : créé à 1000 par le client (valeur imposée par les règles), puis écrit par l'arbitre seul : mise au lancement (`meta/pot` = 4), gains dans la même écriture atomique que le statut `FINISHED`.
+- `profiles/{uid}` : nom, portrait, étoiles, code ami ; `friendCodes/{code}` → uid.
+- `friendRequests/{destinataire}/{expéditeur}` puis `friends/{a}/{b}` et `friends/{b}/{a}` : l'amitié n'est possible qu'après une demande de l'autre.
+- `invites/{destinataire}/{expéditeur}` : réservé aux amis, membre du salon concerné. Pas de notification push : lu quand l'appli est ouverte.
+- Limites : les étoiles sont déclarées par le client ; réinstaller l'appli crée un nouveau compte anonyme.
+
 ## 7. Découpage en modules
 
 ```

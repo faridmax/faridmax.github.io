@@ -112,6 +112,92 @@
         "joinedAt": { ".validate": "newData.isNumber() && newData.val() <= now" },
         "$other": { ".validate": false }
       }
+    },
+
+    "wallets": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "tokens": {
+          ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.val() === 1000",
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+
+    "profiles": {
+      "$uid": {
+        ".read": "auth != null",
+        ".write": "auth != null && auth.uid === $uid && newData.exists()",
+        ".validate": "newData.hasChildren(['name', 'avatar', 'stars', 'friendCode'])",
+        "name": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 20"
+        },
+        "avatar": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 50"
+        },
+        "stars": {
+          ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 10000"
+        },
+        "friendCode": {
+          ".validate": "newData.isString() && root.child('friendCodes').child(newData.val()).val() === $uid"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+
+    "friendCodes": {
+      "$code": {
+        ".read": "auth != null",
+        ".write": "auth != null && !data.exists() && newData.val() === auth.uid",
+        ".validate": "$code.matches(/^[A-Z0-9]{8}$/) && newData.isString()"
+      }
+    },
+
+    "friendRequests": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$from": {
+          ".write": "auth != null && ((auth.uid === $from && $from !== $uid) || (auth.uid === $uid && !newData.exists()))",
+          ".validate": "newData.isNumber() && newData.val() <= now"
+        }
+      }
+    },
+
+    "friends": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$friend": {
+          ".write": "auth != null && ((!newData.exists() && (auth.uid === $uid || auth.uid === $friend)) || (newData.val() === true && ((auth.uid === $uid && root.child('friendRequests').child($uid).child($friend).exists()) || (auth.uid === $friend && root.child('friendRequests').child($friend).child($uid).exists()))))",
+          ".validate": "newData.val() === true"
+        }
+      }
+    },
+
+    "invites": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$from": {
+          ".write": "auth != null && ((auth.uid === $uid && !newData.exists()) || (auth.uid === $from && root.child('friends').child($uid).child($from).exists()))",
+          ".validate": "newData.hasChildren(['name', 'code', 'sentAt']) && newData.child('code').isString() && root.child('rooms').child(newData.child('code').val()).child('members').child($from).exists()",
+          "name": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 20"
+          },
+          "code": {
+            ".validate": "newData.isString() && newData.val().matches(/^[A-Z0-9]{6}$/)"
+          },
+          "sentAt": {
+            ".validate": "newData.isNumber() && newData.val() <= now"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
     }
   }
 }
